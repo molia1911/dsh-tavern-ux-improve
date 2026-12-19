@@ -99,7 +99,7 @@
 		// The head of one card's group in 游玩历史: its click folds / unfolds the group; right click, Shift+F10 / the menu key or a
 		// touch long press opens the card's menu (useContextMenu, ui-design 右键 / 长按菜单). Items are entries that exist elsewhere:
 		// the card list's 新开游玩, the group's own fold, and the 存档管理 filtered to this card.
-		function HistoryGroupHead({ group, expanded, busy, onToggle, onNewPlay, onManage, children, tooltip, toggleClassName }) {
+		function HistoryGroupHead({ group, expanded, busy, onToggle, onNewPlay, onManage, children, tooltip, toggleClassName, actions }) {
 			const h = React.createElement;
 			const menu = packUi.useContextMenu({
 				label: (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.b2800f5b", { p0: group.name }) : (group.name + " 操作")),
@@ -110,8 +110,10 @@
 						h(packUi.MenuItem, { onClick: function () { close(); onManage(); } }, (globalThis.__dshTavernT?.("common.92b0171a") ?? "管理存档…")));
 				}
 			});
+			const toggle = h("button", Object.assign({ className: "dsh-tavern-history-group-toggle" + (toggleClassName ? " " + toggleClassName : ""), "aria-expanded": expanded, title: tooltip || group.path || group.name, onClick: onToggle }, menu.target, menu.trigger), children);
+			if (!actions) return h(React.Fragment, null, toggle, menu.layer);
 			return h(React.Fragment, null,
-				h("button", Object.assign({ className: "dsh-tavern-history-group-toggle" + (toggleClassName ? " " + toggleClassName : ""), "aria-expanded": expanded, title: tooltip || group.path || group.name, onClick: onToggle }, menu.target, menu.trigger), children),
+				h("div", { className: "dsh-tavern-history-group-head-row" }, toggle, h("div", { className: "dsh-tavern-history-group-actions" }, actions)),
 				menu.layer);
 		}
 
@@ -1961,6 +1963,13 @@
 				} catch (err) { setError(String(err && err.message || err)); }
 				finally { setBusy(false); }
 			}
+			function v7OpenGlobalTransfer() {
+				setV7StoryManagerOpen(false);
+				setV7ManagerRenaming({ chatId: "", value: "" });
+				window.dispatchEvent(new CustomEvent("dsh-tavern:open-workbench-page", {
+					detail: { pageId: "dsh-tavern:transfer" }
+				}));
+			}
 			function v7SelectSave(item) {
 				if (!item || busy) return;
 				setV7SaveMenuSessionId(null);
@@ -2210,17 +2219,77 @@
 				if (uiMode !== "play") return [];
 				return groupedActiveHistory.filter(function (group) { return group.key !== activeHistoryGroup; });
 			}, [uiMode, groupedActiveHistory, activeHistoryGroup]);
+			function v7ResumeActivity(item) {
+				const summary = summaries[item.sessionId];
+				return Math.max(
+					Number(item.lastOpenedAt) || 0,
+					Number(item.updatedAt) || 0,
+					Number(summary && summary.updatedAt) || 0,
+					playCreatedAt(item) || 0
+				);
+			}
+			function v7ResumeItemForGroup(items) {
+				if (!Array.isArray(items) || !items.length) return null;
+				const currentItem = items.find(function (item) { return item.sessionId === current; });
+				if (currentItem) return currentItem;
+				return items.slice().sort(function (left, right) {
+					return v7ResumeActivity(right) - v7ResumeActivity(left) || v7SaveTs(right) - v7SaveTs(left);
+				})[0];
+			}
+			function v7CollapseGroupsAfterResume() {
+				setHistoryGroupState({});
+			}
+			function v7ContinueFromRecent(item) {
+				setV7SaveMenuSessionId(null);
+				setV7SavesExpanded(false);
+				v7CollapseGroupsAfterResume();
+				return v7OpenSave(item, false);
+			}
 			const v7SearchNeedle = v7SearchQuery.trim().toLowerCase();
+			const v7CompactSearchText = React.useCallback(function (value) {
+				return String(value || "").toLowerCase().replace(/\s+/g, "");
+			}, []);
+			const v7SaveMatchesSearch = React.useCallback(function (item, needle) {
+				if (!needle) return true;
+				const ordinal = playOrdinalMap.get(String(item.sessionId || ""));
+				const preview = historyPreview(item, summaries[item.sessionId]);
+				const text = [
+					item.title,
+					item.cardName,
+					historyTitle(item, summaries[item.sessionId]),
+					// Manual titles replace the generated label, but the stable per-card ordinal remains searchable.
+					Number.isSafeInteger(ordinal) && ordinal > 0 ? "对局 " + ordinal + " #" + ordinal : "",
+					preview.floorBadge
+				].filter(Boolean).join("\n");
+				return v7CompactSearchText(text).includes(needle);
+			}, [summaries, v7CompactSearchText, playOrdinalMap]);
 			const v7VisibleRecentGroups = React.useMemo(function () {
 				if (!v7SearchNeedle) return v7RecentGroups;
-				return v7RecentGroups.filter(function (group) {
-					if (String(group.name || "").toLowerCase().includes(v7SearchNeedle)) return true;
-					return group.items.some(function (item) {
-						const text = [item.title, historyTitle(item, summaries[item.sessionId])].filter(Boolean).join("\n").toLowerCase();
-						return text.includes(v7SearchNeedle);
-					});
-				});
-			}, [v7RecentGroups, v7SearchNeedle, summaries]);
+				const compactNeedle = v7CompactSearchText(v7SearchNeedle);
+				return v7RecentGroups.map(function (group) {
+					if (v7CompactSearchText(group.name).includes(compactNeedle)) return group;
+					const items = group.items.filter(function (item) { return v7SaveMatchesSearch(item, compactNeedle); });
+					return items.length ? {...group, items} : null;
+				}).filter(Boolean);
+			}, [v7RecentGroups, v7SearchNeedle, v7CompactSearchText, v7SaveMatchesSearch]);
+			const v7SearchGroups = React.useMemo(function () {
+				if (!v7SearchNeedle) return v7VisibleRecentGroups;
+				const compactNeedle = v7CompactSearchText(v7SearchNeedle);
+				const meta = activeHistoryItem || v7ActiveGroupSaves[0] || null;
+				const activeName = meta?.cardName || (activeHistoryGroup ? String(activeHistoryGroup).replace(/^card:/, "") : "");
+				const cardMatches = v7CompactSearchText(activeName).includes(compactNeedle);
+				const items = cardMatches
+					? v7ActiveGroupSaves
+					: v7ActiveGroupSaves.filter(function (item) { return v7SaveMatchesSearch(item, compactNeedle); });
+				if (!activeHistoryGroup || (!cardMatches && !items.length)) return v7VisibleRecentGroups;
+				const activeGroup = {
+					key: activeHistoryGroup,
+					name: activeName,
+					path: meta?.cardPath || "",
+					items
+				};
+				return [activeGroup].concat(v7VisibleRecentGroups.filter(function (group) { return group.key !== activeHistoryGroup; }));
+			}, [v7SearchNeedle, v7CompactSearchText, v7VisibleRecentGroups, activeHistoryItem, v7ActiveGroupSaves, activeHistoryGroup, v7SaveMatchesSearch]);
 			async function leaveUnavailableConversation(sessionIds, showPicker) {
 				// A deletion can take long enough for the host to switch views on its own.
 				const openSession = tavernMainSessionId(props.sessions);
@@ -2346,26 +2415,34 @@
 						selected ? h("span", { className: "dsh-tavern-v7-save-tag" }, "当前") : null,
 						h("span", { className: "dsh-tavern-v7-save-time" }, generating ? "生成中" : v7RelativeTime(stamp))),
 					h("button", {
-						type: "button", className: "dsh-tavern-v7-save-more", disabled: busy, "aria-label": fullTitle + " 的存档操作", title: "重命名、导出或删除",
+						type: "button", className: "dsh-tavern-v7-save-more", disabled: busy, "aria-label": fullTitle + " 的存档操作", title: "重命名或删除",
 						"aria-haspopup": "menu", "aria-expanded": menuOpen ? "true" : "false", "aria-controls": menuButtonId,
 						onClick: function (event) { event.stopPropagation(); setV7SaveMenuSessionId(menuOpen ? null : item.sessionId); }
 					}, h(V7Glyph, { name: "more", size: 15 })),
 					menuOpen ? h("div", { id: menuButtonId, className: "dsh-tavern-v7-save-menu", role: "menu", "aria-label": fullTitle + " 的存档操作", onClick: function (event) { event.stopPropagation(); } },
 						h("button", { type: "button", role: "menuitem", disabled: busy, onClick: function () { void v7RenameSave(item); } }, "重命名"),
-						h("button", { type: "button", role: "menuitem", disabled: busy, onClick: function () { void v7ExportSave(item); } }, "导出"),
 						h("button", { type: "button", role: "menuitem", className: "danger", disabled: busy, onClick: function () { void v7DeleteSave(item); } }, "删除")) : null);
 			}
 			function renderV7RecentGroup(group) {
-				const expanded = historyGroupState[group.key] === true;
+				const expanded = Boolean(v7SearchNeedle) || historyGroupState[group.key] === true;
 				const generating = group.items.some(function (item) { return sessionGenerating(item.sessionId); });
 				const lastTs = group.items.reduce(function (max, item) { return Math.max(max, v7SaveTs(item)); }, Number(group.activity) || 0);
+				const resumeItem = v7ResumeItemForGroup(group.items);
 				const metaText = v7RelativeTime(lastTs);
 				const tooltip = (group.path || group.name || "") + "\n最近游玩：" + v7ExactTime(lastTs) + " · " + group.items.length + " 个存档";
 				return h("section", { key: group.key, className: "dsh-tavern-v7-recent-group" + (expanded ? " is-open" : ""), "data-group-key": group.key },
 					h(HistoryGroupHead, { group: group, expanded: expanded, busy: busy, tooltip: tooltip,
 						onToggle: function () { setV7SaveMenuSessionId(null); setHistoryGroupState(function (previous) { return Object.assign({}, previous, { [group.key]: !expanded }); }); },
 						onNewPlay: function () { newPlayFromGroup(group); },
-						onManage: function () { openHistoryManager(); setManagerCardFilter(group.key); }
+						onManage: function () { openHistoryManager(); setManagerCardFilter(group.key); },
+						actions: resumeItem ? h("button", {
+							type: "button",
+							className: "dsh-tavern-v7-resume-card",
+							disabled: busy,
+							title: "继续游玩：" + v7SaveDisplayTitle(resumeItem),
+							"aria-label": "继续游玩 " + group.name + " 的 " + v7SaveDisplayTitle(resumeItem),
+							onClick: function (event) { event.stopPropagation(); void v7ContinueFromRecent(resumeItem); }
+						}, h("span", { "aria-hidden": "true" }, "继续"), h("span", { "aria-hidden": "true" }, "游玩")) : null
 					},
 						h(TavernV7Avatar, { imageUrl: v7ImageUrlForPath(group.path), label: group.name, variant: "avatar" }),
 						h("span", { className: "dsh-tavern-v7-group-copy" },
@@ -2392,18 +2469,14 @@
 			function renderV7SearchBar() {
 				return h("div", { className: "dsh-tavern-v7-search", role: "search" },
 					h("span", { className: "dsh-tavern-v7-search-leading", "aria-hidden": "true" }, h(V7Glyph, { name: "search", size: 14 })),
-					h("input", { ref: v7SearchRef, className: "dsh-tavern-v7-search-input", type: "search", value: v7SearchQuery, placeholder: "搜索剧情…", "aria-label": "搜索剧情", autoComplete: "off", disabled: busy,
+					h("input", { ref: v7SearchRef, className: "dsh-tavern-v7-search-input", type: "search", value: v7SearchQuery, placeholder: "搜索卡名或对局名…", "aria-label": "搜索人物卡或对局名称", autoComplete: "off", disabled: busy,
 						onChange: function (event) { setV7SearchQuery(event.target.value); },
 						onKeyDown: function (event) { if (event.key === "Escape") { event.stopPropagation(); v7CloseSearch(); } } }),
 					h("button", { type: "button", className: "dsh-tavern-v7-search-close", title: "清除搜索", "aria-label": "清除搜索", onClick: v7CloseSearch }, h(V7Glyph, { name: "close", size: 13 })));
 			}
 			function renderV7CurrentHome() {
 				const active = activeHistoryItem && v7SelectedSaveItem ? activeHistoryItem : null;
-				if (!active) {
-					return h("div", { className: "dsh-tavern-v7-play-home is-empty" },
-						h("button", { type: "button", className: "dsh-tavern-v7-standalone-start", disabled: busy, onClick: function () { if (activePluginMode) launchPluginMode(activePluginMode); else openPicker(); } },
-							h(V7Glyph, { name: "feather", size: 16 }), h("span", null, "选择人物卡，开始新游戏")));
-				}
+				if (!active) return null;
 				const cardTitle = active.cardName || (activeHistoryGroup ? String(activeHistoryGroup).replace(/^card:/, "") : "当前游玩");
 				const selected = v7SelectedSaveItem;
 				const selectedTitle = v7SaveDisplayTitle(selected);
@@ -2421,15 +2494,12 @@
 								h("div", { className: "dsh-tavern-v7-current-copy" },
 									h("div", { className: "dsh-tavern-v7-current-title", title: cardTitle }, cardTitle),
 									h("div", { className: "dsh-tavern-v7-current-progress" }, h("span", null, "当前进度"), h("i", { "aria-hidden": "true" }, "·"), h("strong", null, selectedTitle)),
-									h("div", { className: "dsh-tavern-v7-current-meta" }, h("span", { className: "dsh-tavern-v7-current-time" }, v7RelativeTime(v7SaveTs(selected))), h("span", { "aria-hidden": "true" }, "·"), h("span", null, "已自动存档")))),
-							h("button", { type: "button", className: "dsh-tavern-v7-continue", disabled: busy, title: "进入「" + selectedTitle + "」", onClick: function () { void v7OpenSave(selected, true); } },
-								h(V7Glyph, { name: "play", size: 15 }), h("span", null, "继续游玩"))),
+									h("div", { className: "dsh-tavern-v7-current-meta" }, h("span", { className: "dsh-tavern-v7-current-time" }, v7RelativeTime(v7SaveTs(selected))), h("span", { "aria-hidden": "true" }, "·"), h("span", null, "已自动存档"))))),
 						v7SavesExpanded ? h("div", { className: "dsh-tavern-v7-current-saves", id: "dsh-tavern-v7-current-saves" },
 							v7InlineSaves.map(function (item) { return renderV7SaveEntry(item, { selected: item.sessionId === selected.sessionId }); }),
 							h("button", { type: "button", className: "dsh-tavern-v7-manage-all", disabled: busy, onClick: function () { setV7SaveMenuSessionId(null); setV7ManagerRenaming({ chatId: "", value: "" }); setV7StoryManagerOpen(true); } },
-								h("span", null, "管理全部 " + groupCount + " 个存档"), h(V7Glyph, { name: "arrowRight", size: 13 }))) : null),
-					h("button", { type: "button", className: "dsh-tavern-v7-new-story", disabled: busy, onClick: function () { if (activePluginMode) launchPluginMode(activePluginMode); else openPicker(); } },
-						h(V7Glyph, { name: "plus", size: 14 }), h("span", null, openingPicker ? "继续开局 · " + openingPicker.card.name : "选择人物卡，开始新游戏")));
+								h("span", null, "管理本卡 " + groupCount + " 个存档"), h(V7Glyph, { name: "arrowRight", size: 13 }))) : null),
+					null);
 			}
 			function renderV7StoryManager() {
 				if (!v7StoryManagerOpen || !activeHistoryGroup) return null;
@@ -2439,8 +2509,8 @@
 					h("div", { className: "dsh-tavern-v7-manager", role: "dialog", "aria-modal": "true", "aria-labelledby": "dsh-tavern-v7-manager-title" },
 						h("div", { className: "dsh-tavern-v7-manager-head" },
 							h("div", null,
-								h("h2", { id: "dsh-tavern-v7-manager-title" }, "管理全部存档"),
-								h("p", null, cardTitle + " · 共 " + v7ActiveGroupSaves.length + " 个存档")),
+								h("h2", { id: "dsh-tavern-v7-manager-title" }, "本卡存档"),
+								h("p", null, cardTitle + " · 仅管理当前人物卡的 " + v7ActiveGroupSaves.length + " 个存档；跨卡记录请用「最近游玩 · 历史管理」")),
 							h("button", { type: "button", className: "dsh-tavern-v7-manager-close", disabled: busy, "aria-label": "关闭存档管理", title: "关闭", onClick: function () { setV7StoryManagerOpen(false); setV7ManagerRenaming({ chatId: "", value: "" }); } }, h(V7Glyph, { name: "close", size: 15 }))),
 						h("div", { className: "dsh-tavern-v7-manager-list" },
 							v7ActiveGroupSaves.map(function (item) {
@@ -2459,11 +2529,13 @@
 									isSelected ? h("span", { className: "dsh-tavern-v7-manager-tag" }, "当前") : null,
 									h("span", { className: "dsh-tavern-v7-manager-time" }, v7RelativeTime(v7SaveTs(item))),
 									h("span", { className: "dsh-tavern-v7-manager-actions" },
-										h("button", { type: "button", className: "dsh-tavern-v7-manager-action", disabled: busy, "aria-label": "导出 " + fullTitle, onClick: function () { void v7ExportSave(item); } }, "导出"),
-										h("button", { type: "button", className: "dsh-tavern-v7-manager-action", disabled: busy, "aria-label": "删除 " + fullTitle, onClick: function () { void v7DeleteSave(item); } }, "删除")));
+										h("button", { type: "button", className: "dsh-tavern-v7-manager-action danger", disabled: busy, "aria-label": "删除 " + fullTitle, onClick: function () { void v7DeleteSave(item); } }, "删除")));
 							})),
 						h("div", { className: "dsh-tavern-v7-manager-foot" },
-							h("span", { className: "dsh-tavern-v7-manager-hint" }, "顺序按最近保存时间；点击名称可重命名。"),
+							h("div", { className: "dsh-tavern-v7-manager-foot-copy" },
+								h("span", { className: "dsh-tavern-v7-manager-hint" }, "点击名称可重命名。"),
+								h("button", { type: "button", className: "dsh-tavern-v7-manager-transfer-link", disabled: busy, onClick: v7OpenGlobalTransfer },
+									h("span", null, "全局备份、导入与导出"), h(V7Glyph, { name: "arrowRight", size: 13 }))),
 							h("button", { type: "button", className: "dsh-tavern-v7-manager-done", disabled: busy, onClick: function () { setV7StoryManagerOpen(false); setV7ManagerRenaming({ chatId: "", value: "" }); } }, "完成"))));
 			}
 			// 人物卡库's card page reaches two entries of this list by window events (detail.path): its cover ▶ is 新建游戏
@@ -2525,7 +2597,7 @@
 			}, [collapsed, historyWindow, historyCeiling, uiMode, archiveExpanded, historyGroupState, history.length]);
 			React.useEffect(function () { updateV7RecentCanScroll(sideListRef.current); });
 			// 侧栏收起时不构建整张历史 VDOM 树，避免流式输出期间每次状态变化都白算全部会话行。
-			const rows = collapsed ? [] : (uiMode !== "play" ? orderedActiveHistory.slice(0, historyWindow).map(function (item) { return renderHistoryRow(item, ""); }) : v7VisibleRecentGroups.map(renderV7RecentGroup));
+			const rows = collapsed ? [] : (uiMode !== "play" ? orderedActiveHistory.slice(0, historyWindow).map(function (item) { return renderHistoryRow(item, ""); }) : (v7SearchNeedle ? v7SearchGroups : v7VisibleRecentGroups).map(renderV7RecentGroup));
 			const archiveHistoryGroup = { key: "archived", name: (globalThis.__dshTavernT?.("sidebar.5cfbea2b") ?? "已归档"), items: orderedArchivedHistory };
 			const archiveGroup = collapsed || !orderedArchivedHistory.length || uiMode === "play" ? null : renderHistoryGroup(archiveHistoryGroup, archiveExpanded, () => setArchiveExpanded(!archiveExpanded));
 			const orderedFavoriteHistory = React.useMemo(function () {
@@ -2688,7 +2760,8 @@
 						h(HistoryManagerCheck, { className: "dsh-tavern-history-manager-select-all", label: (globalThis.__dshTavernT?.("sidebar.d96a34b4") ?? "全选筛选结果"), disabled: busy || !managerVisible.length, checked: allVisibleSelected ? true : someVisibleSelected ? "mixed" : false,
 							onToggle: () => setSelectedChats(allVisibleSelected ? [] : managerVisible.map(item => item.chatId)) },
 							(globalThis.__dshTavernT?.("common.3e44b2a9") ?? "全选")),
-						h(SearchBox, { bare: true, inputClassName: "dsh-tavern-library-search dsh-tavern-history-manager-search", value: managerQuery, placeholder: (globalThis.__dshTavernT?.("sidebar.a89c91c2") ?? "搜索对话"), label: (globalThis.__dshTavernT?.("sidebar.11b93c0d") ?? "搜索会话"), onChange: setManagerQuery }),
+						h("div", { className: "dsh-tavern-history-search-wrap" },
+							h(SearchBox, { bare: true, inputClassName: "dsh-tavern-library-search dsh-tavern-history-manager-search", value: managerQuery, placeholder: (globalThis.__dshTavernT?.("sidebar.a89c91c2") ?? "搜索对话"), label: (globalThis.__dshTavernT?.("sidebar.11b93c0d") ?? "搜索会话"), onChange: setManagerQuery })),
 						h("div", { className: "dsh-tavern-history-manager-filters" },
 							managerCardOptions.length ? h(HistoryCardFilter, { options: managerCardOptions, value: managerCardFilter, onChange: setManagerCardFilter }) : null,
 							h(InlineMenu, { name: (globalThis.__dshTavernT?.("sidebar.fe317271") ?? "按状态筛选"), controlClassName: "dsh-tavern-history-card-trigger", options: historyStatusOptions, value: managerStatusFilter, onCommit: setManagerStatusFilter }))),
@@ -3103,18 +3176,18 @@
 					v7UpdateAvailable ? h("span", { className: "dsh-tavern-v7-menu-dot", title: "发现新版本", "aria-label": "有可用更新" }) : null,
 					h("span", { className: "dsh-tavern-v7-menu-chevron", "aria-hidden": "true" }, h(V7Glyph, { name: "chevronDown", size: 14 }))));
 			const v7PlayBody = uiMode === "play" ? h("div", { className: "dsh-tavern-v7-play-body" + (v7SearchOpen ? " searching" : "") },
-				renderV7CurrentHome(),
+				v7SearchNeedle ? null : renderV7CurrentHome(),
 				(activeHistoryItem || v7RecentGroups.length || orderedArchivedHistory.length) ? h("div", { className: "dsh-tavern-v7-history-section" },
 					v7SearchOpen ? renderV7SearchBar() : h("div", { className: "dsh-tavern-v7-history-head" },
 						h("h2", { className: "dsh-tavern-v7-history-title" }, "最近游玩"),
 						h("div", { className: "dsh-tavern-v7-history-actions" },
-							h("button", { type: "button", className: "dsh-tavern-v7-manage-btn", "aria-haspopup": "dialog", disabled: busy || !hasHistoryInMode, title: "管理全部历史", onClick: openHistoryManager }, "管理"),
-							h("button", { type: "button", className: "dsh-tavern-v7-search-btn", "aria-label": "搜索剧情", title: "搜索剧情", onClick: v7OpenSearch }, h(V7Glyph, { name: "search", size: 15 })))),
+							h("button", { type: "button", className: "dsh-tavern-v7-manage-btn", "aria-haspopup": "dialog", "aria-label": "打开跨人物卡游玩历史", disabled: busy || !hasHistoryInMode, title: "跨人物卡游玩历史：搜索、归档与批量删除", onClick: openHistoryManager }, "历史管理"),
+							h("button", { type: "button", className: "dsh-tavern-v7-search-btn", "aria-label": "搜索人物卡或对局名称", title: "搜索人物卡或对局名称", onClick: v7OpenSearch }, h(V7Glyph, { name: "search", size: 15 })))),
 					h("div", { ref: sideListRef, className: "dsh-tavern-side-list dsh-tavern-v7-recent-scroll", onScroll: onSideListScroll, "aria-label": "最近游玩列表" },
 						rows.length ? rows : (v7SearchOpen
 							? h("div", { className: "dsh-tavern-v7-empty", role: "status" },
 								h("span", { className: "dsh-tavern-v7-empty-icon", "aria-hidden": "true" }, h(V7Glyph, { name: "search", size: 18 })),
-								h("strong", null, "没有找到相关剧情"),
+								h("strong", null, "没有找到匹配的人物卡或对局"),
 								h("span", null, "换个关键词试试，或清除搜索查看全部。"),
 								h("button", { type: "button", className: "dsh-tavern-v7-empty-clear", onClick: v7CloseSearch }, "清除搜索"))
 							: h("div", { className: "dsh-tavern-v7-empty is-quiet", role: "status" }, !activeHistoryItem && !v7RecentGroups.length ? h(EmptyState, { noun: "游玩对话" }) : h("span", null, "暂无其他游玩")))),
@@ -3143,8 +3216,8 @@
 							}, entry.modeTab.label);
 						})
 					),
-					uiMode !== "play" ? h("button", {
-						className: "dsh-tavern-side-new",
+					h("button", {
+						className: "dsh-tavern-side-new", "data-tour": "sidebar-new-chat",
 						disabled: busy,
 						onClick: function () {
 							if (activePluginMode) launchPluginMode(activePluginMode);
@@ -3156,7 +3229,7 @@
 						if (typeof NewChatIcon !== "function") return rawLabel;
 						const label = String(rawLabel || "").replace(/^[＋+]\s*/, "");
 						return h(React.Fragment, null, h(NewChatIcon, { size: 14 }), h("span", null, label));
-					})()) : null
+					})())
 				),
 				h("input", { ref: fileRef, type: "file", multiple: true, accept: TAVERN_CARD_FILE_ACCEPT, style: { display: "none" }, onChange: function (event) {
 					const files = Array.from(event.target.files || []);

@@ -1,6 +1,6 @@
 {
   "name": "dsh-tavern-ux-improve-minimal-overlay",
-  "generatedAt": "2026-12-19T17:52:17.467Z",
+  "generatedAt": "2026-12-19T19:59:06.340Z",
   "upstream": {
     "repository": "https://github.com/flizzywine/dsh-tavern",
     "baselineCommit": "047bbf0e406ac7cefe083aee7157bccdad4c1257",
@@ -26,14 +26,14 @@
     {
       "status": "A",
       "path": "apps/dsh-tavern/tavern-plugin/lib/client-assets/tavern.css",
-      "size": 920724,
-      "sha256": "9ff740635baf0a5a331f75332807cb21f94b6c773e3d569d895b5d67e625cfb3"
+      "size": 935488,
+      "sha256": "cd1bc13adf15d6d163ff7fae812b2461fa0a0387b2dc4e5247cbea3bc1b04bfc"
     },
     {
       "status": "A",
       "path": "apps/dsh-tavern/tavern-plugin/lib/client.js",
-      "size": 8204452,
-      "sha256": "0fd9f936091d636bb798b816a943cb4e0d6fc7959761d7e544263d60b10d03c1"
+      "size": 8221076,
+      "sha256": "a66d5ef320dda50f1675c9149a5fccf843796ce0cc38d18522bd4660eca470ca"
     },
     {
       "status": "M",
@@ -188,8 +188,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/sidebar.js",
-      "size": 255047,
-      "sha256": "30f63cb56b2699781aa52a26900ca53b7f4aca86ac6ddc5894e2a8699c4f34c2"
+      "size": 258403,
+      "sha256": "b0ec645e4977e6a58443bd6d5fdb28ad71bceb628c05c2fa4a1127e044e0ed06"
     },
     {
       "status": "M",
@@ -224,8 +224,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/transfer.js",
-      "size": 59561,
-      "sha256": "34a4dabaa37a275390637bcf463e2f5655613f4bda460f11022c626210414958"
+      "size": 60309,
+      "sha256": "76fe4313af7a98325fd18cc40ee8bc76c417ceece5a10821b8140dd6087625f4"
     },
     {
       "status": "M",
@@ -272,8 +272,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/main.js",
-      "size": 225285,
-      "sha256": "8c43063bf214c159445da4a39bcdf1ad8c2fbeef1c5cc091cf4b675959a9042d"
+      "size": 225341,
+      "sha256": "99431b3e18ddee5f046afe0e4e80faf7bcab6d629d2f96687bd7f6ceb167c061"
     },
     {
       "status": "M",
@@ -332,8 +332,8 @@
     {
       "status": "A",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/modules/onboarding-tour.js",
-      "size": 39366,
-      "sha256": "8d43aa8215341f987f29d6a9947c82e0800138879e9f756f3f5992577c722e47"
+      "size": 39550,
+      "sha256": "245513348ca3e252516a16a087f0d412d84576dcd2a6ae61094bf0f289abbed8"
     },
     {
       "status": "M",
@@ -404,8 +404,8 @@
     {
       "status": "A",
       "path": "custom-ui/tavern-overrides.css",
-      "size": 211367,
-      "sha256": "d673a6407d7547ae860e2b7f6446dce58ff53c788c94979681044ef19f71cc30"
+      "size": 226131,
+      "sha256": "89f8985f4a8be07eb11a7ca591b94e46d54b8c24c8ee8dacc2999633d2af0345"
     },
     {
       "status": "A",

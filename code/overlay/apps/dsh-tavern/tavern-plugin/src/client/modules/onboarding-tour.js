@@ -34,7 +34,7 @@ var activeOnboarding = null;
     row: ".dsh-tavern-wb-body .dsh-tavern-wblib-row",
     saveState: ".dsh-tavern-wb-body .ap-save-state",
     empty: ".dsh-tavern-wb-body .dsh-tavern-wb-empty",
-    sideNew: ".dsh-tavern-side-new",
+    sideNew: '[data-tour="sidebar-new-chat"], .dsh-tavern-side-new',
     homeCard: ".dsh-tavern-wb-card",
     cardsGrid: ".dsh-tavern-wb-homeview .dsh-tavern-wb-cards",
     tabRow: ".dsh-tavern-wb-tabrow",
@@ -549,6 +549,7 @@ var activeOnboarding = null;
       if (el && isVisible(el)) {
         var r = el.getBoundingClientRect(), pad = 6;
         rect = { left: r.left - pad, top: r.top - pad, bottom: r.bottom + pad };
+        if (holeEl.dataset) holeEl.dataset.tourTarget = el.getAttribute("data-tour") || "";
         layer.classList.remove("is-centered");
         holeEl.style.display = "block";
         holeEl.style.left = rect.left + "px";
@@ -558,6 +559,7 @@ var activeOnboarding = null;
       } else {
         // 无锚点：隐藏挖洞框，改用居中卡片 + 全屏底色。
         layer.classList.add("is-centered");
+        if (holeEl.dataset) holeEl.dataset.tourTarget = "";
         holeEl.style.display = "none";
       }
       positionPop(rect);

@@ -1097,7 +1097,7 @@ window.__ModuleLoader__.load({
 			{ pageId: "dsh-tavern:card-persona-center", label: "卡片工作台性格", hint: "卡片 Agent 的工作指令", zone: "card", group: "aux", hostPageId: "dsh-tavern:presets", defaultMeta: { section: "cardPersonas", source: "workbench" } },
 			{ pageId: "dsh-tavern:stage-config", label: "舞台引擎", hint: "舞台与演出配置", zone: "settings", group: "core" },
 			{ pageId: "dsh-tavern:system-prompt-center", label: "系统提示词", hint: "所有游戏共用的生成规则", zone: "settings", group: "core", hostPageId: "dsh-tavern:presets", defaultMeta: { section: "systemPrompts", source: "workbench" } },
-			{ pageId: "dsh-tavern:transfer", label: "导出与导入", hint: "打包备份与恢复", zone: "settings", group: "core" }
+			{ pageId: "dsh-tavern:transfer", label: "导出与导入", hint: "高级迁移与换机包", zone: "settings", group: "data" }
 		];
 		const TAVERN_WORKBENCH_PAGE_BY_ID = {};
 		TAVERN_WORKBENCH_PAGES.forEach(function (page) { TAVERN_WORKBENCH_PAGE_BY_ID[page.pageId] = page; });
@@ -2695,6 +2695,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 				const pageDefsAll = [];
 				const seenPageIds = {};
 				TAVERN_WORKBENCH_PAGES.forEach(function (def) {
+					if (def.hidden === true) return;
 					const hostPageId = def.hostPageId || def.pageId;
 					if (!descriptorById[hostPageId]) return;
 					if (!tavernWorkbenchTabEnabled(svc, hostPageId)) return;
@@ -3528,7 +3529,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 						try { return Boolean(ctx && ctx.betterSidebar && typeof ctx.betterSidebar.getTab === "function" && ctx.betterSidebar.getTab(id)); } catch (_) { return false; }
 					}
 					const pageDefsAll = [];
-					TAVERN_WORKBENCH_PAGES.forEach(function (def) { if (entryById[def.pageId] && canRenderTavernPage(def.pageId)) pageDefsAll.push(def); });
+					TAVERN_WORKBENCH_PAGES.forEach(function (def) { if (!def.hidden && entryById[def.pageId] && canRenderTavernPage(def.pageId)) pageDefsAll.push(def); });
 					entries.forEach(function (entry) {
 						const id = entry && entry.id;
 						if (typeof id !== "string" || !isTavernWorkbenchPageId(id) || TAVERN_WORKBENCH_PAGE_BY_ID[id] || !canRenderTavernPage(id)) return;

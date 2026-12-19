@@ -1,7 +1,7 @@
 921634ab9283258537af80addf5b72778c29d6c97b0ef4088f82d59ec936e841  overlay/apps/dsh-tavern/bin/profile-installation.mjs
 01ad1ff64add56f265cd4f74af0ac0574f661273bf95cc382f0f84d68a7c3d52  overlay/apps/dsh-tavern/bin/system-appearance-title-patch.mjs
-9ff740635baf0a5a331f75332807cb21f94b6c773e3d569d895b5d67e625cfb3  overlay/apps/dsh-tavern/tavern-plugin/lib/client-assets/tavern.css
-0fd9f936091d636bb798b816a943cb4e0d6fc7959761d7e544263d60b10d03c1  overlay/apps/dsh-tavern/tavern-plugin/lib/client.js
+cd1bc13adf15d6d163ff7fae812b2461fa0a0387b2dc4e5247cbea3bc1b04bfc  overlay/apps/dsh-tavern/tavern-plugin/lib/client-assets/tavern.css
+a66d5ef320dda50f1675c9149a5fccf843796ce0cc38d18522bd4660eca470ca  overlay/apps/dsh-tavern/tavern-plugin/lib/client.js
 4f964b550b9d4c223991113556db22bfb2c9a8f909ef3378c6626d6470119db5  overlay/apps/dsh-tavern/tavern-plugin/package.json
 e3f9c56b2c1500c7b3a4854ea6aaa6e34aa56602a0fa7f53c13f42fb0a114030  overlay/apps/dsh-tavern/tavern-plugin/src/client/asset-launcher.js
 f89c1c212daeab7bc4d362f3fc259a6effdad9ed2742fc003e26e92e16bd1c84  overlay/apps/dsh-tavern/tavern-plugin/src/client/asset-pack-setup-ui.js
@@ -27,13 +27,13 @@ b6b7bd6e99441f33e729be3d34baf0dc1dae464d7a28b3b2cb3043c5df452790  overlay/apps/d
 38185a5bb7544bebd53115e4796ebd98745c6b9a75c6edc4860e1aec120cf817  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/reply-observer.js
 333fadf129d169c65421402e6ed677d544a67a86563cefd6368eda9043e203ab  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/resources-library.js
 3497aac60491094968c0b8d4402111b1b9a138330a91b9c81f8948012a07bf6a  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/settings.js
-30f63cb56b2699781aa52a26900ca53b7f4aca86ac6ddc5894e2a8699c4f34c2  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/sidebar.js
+b0ec645e4977e6a58443bd6d5fdb28ad71bceb628c05c2fa4a1127e044e0ed06  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/sidebar.js
 f14ca39ea7c0fd913249562e5b39ac88eb726cd1346b413f0308d11a612f99d7  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/skills.js
 92a22caf4399a7fddfa99c49841354296df0445b6ac991682a55ad631d9e0846  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/story-transcript-list.js
 c9d43a1e2aa433be8137120e7267c434ef4de9081e15d16cb677296788b22dc7  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/subagent-header-menu.js
 9e34c22e24c5ecce289d6eefe999613c9cf3073688752d8872b2696a5e069a0e  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/system-prompts.js
 2d642ab77cd70dc32d56a596fd8f515db119dedc240d49279ebf68156aaeade4  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/text-layout.js
-34a4dabaa37a275390637bcf463e2f5655613f4bda460f11022c626210414958  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/transfer.js
+76fe4313af7a98325fd18cc40ee8bc76c417ceece5a10821b8140dd6087625f4  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/transfer.js
 27040daf665774fd9f6d536e81bd771dfc92502191bb2880f376a84a7f79a2f9  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/turn-history.js
 8da604115cc4ef2320e5fb15cf9776a368fefb1142d939026390920febb1ee4c  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/worldbook-detail.js
 9475bd494582ec458b13325f58c85b61bc1056ab39bec44cb421b61790596570  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/worldbook-layout.js
@@ -41,7 +41,7 @@ d8f670e872400ff471e192e63f918cb23f702ec13f5c396eed4c51d55659cff2  overlay/apps/d
 cb72f4b65b8ecc34362e5c0cc0398ede35e93170606ce3a1a6498109fcf503c3  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/worldbook-switcher.js
 4c22a6f04686f307252bf2be14dceff5e665961d9c5c75feb5480950542a594d  overlay/apps/dsh-tavern/tavern-plugin/src/client/full-template-executor.js
 c8ecad1ab0d3d968eff61fcf4bbd271ba712f3a695098cdec9727d24c145738a  overlay/apps/dsh-tavern/tavern-plugin/src/client/inline-field.js
-8c43063bf214c159445da4a39bcdf1ad8c2fbeef1c5cc091cf4b675959a9042d  overlay/apps/dsh-tavern/tavern-plugin/src/client/main.js
+99431b3e18ddee5f046afe0e4e80faf7bcab6d629d2f96687bd7f6ceb167c061  overlay/apps/dsh-tavern/tavern-plugin/src/client/main.js
 f97728a22f409514785159e1f625b86f60006fa676de8852bdc29bc3038f4235  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/about-dialog.js
 f2d7aea341cb861d20b8f4aea2252920081e1a606b006cfbb43df2fe92d1d1eb  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/card-password.js
 a63f9fedc8f5686f0fde7f63bd681efa4d354272a88431b7d4bff38cd0afeaa0  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/confirm-dialog.js
@@ -51,7 +51,7 @@ eb8c39efeb58a307abf7883d61a844eb6846616910e70db00bfb6c91017eead4  overlay/apps/d
 721f86ae12bba4482b8e36266c05662322749c0da7de90e96ace08508a28ef40  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/global-settings.js
 b069f1ba4ec717881d91d87c01c950bcb01be8a345331b708e0c62918ffe3ff9  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/host-compatibility.js
 ca23ac1ae80b28ea316900f99546e2344b61a1f163a44389f4a41d90bfe38c5a  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/mvu-variables.js
-8d43aa8215341f987f29d6a9947c82e0800138879e9f756f3f5992577c722e47  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/onboarding-tour.js
+245513348ca3e252516a16a087f0d412d84576dcd2a6ae61094bf0f289abbed8  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/onboarding-tour.js
 705053f303619de68e87d82e97f2705898d89d65c992aa09565771db44febaf4  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/sidebar-start.js
 bfb46155a01465ab42bd77a6ff9d3b88412967128fe864691c9879aecd9eeb4f  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/view-tabs.js
 6dd1ae6426b3ffa81de8d3246b8fe4b413f0e398679263717712effbaf83970f  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/workbench-coach.js
@@ -63,5 +63,5 @@ aaa1fcf336621aaaa2c804e036e2418dc9dd48ef1ab22e39b99249527384a339  overlay/apps/d
 f6deeff2e6801949f0f357ad02e50052db5c32ad7d6a5a3084cb75c4c093a3ed  overlay/custom-ui/design-system/components.css
 86d57b0065c2207078971b63acb8d31f83812af33f9c627e78a902233f40e88e  overlay/custom-ui/design-system/README.md
 5b6b09c3f09507298d79aed5e35c4d72849c9d5e6f0477845af716465cb26cc4  overlay/custom-ui/design-system/tokens.css
-d673a6407d7547ae860e2b7f6446dce58ff53c788c94979681044ef19f71cc30  overlay/custom-ui/tavern-overrides.css
+89f8985f4a8be07eb11a7ca591b94e46d54b8c24c8ee8dacc2999633d2af0345  overlay/custom-ui/tavern-overrides.css
 2485bea8c3d62f412ee2c5fc1276c67754cc8514d1c21ab11b7b0f9651e4e614  overlay/tools/repair-tavern-ui.cjs

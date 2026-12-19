@@ -208,6 +208,26 @@ function createTransferFeatureModule() {
 		const [applyProgress, setApplyProgress] = React.useState(null)
 		const fileInput = React.useRef(null)
 		const bodyRef = React.useRef(null)
+		React.useEffect(function () {
+			const body = bodyRef.current
+			const root = body && typeof body.closest === "function" ? body.closest(".dsh-tavern-transfer") : null
+			if (!body || !root) return undefined
+			const updateGutter = function () {
+				const width = Math.max(0, body.offsetWidth - body.clientWidth)
+				root.style.setProperty("--transfer-scrollbar-gutter", width + "px")
+			}
+			updateGutter()
+			let observer = null
+			if (typeof ResizeObserver !== "undefined") {
+				observer = new ResizeObserver(updateGutter)
+				observer.observe(body)
+			}
+			globalThis.addEventListener("resize", updateGutter)
+			return function () {
+				if (observer) observer.disconnect()
+				globalThis.removeEventListener("resize", updateGutter)
+			}
+		})
 		// 服务端一次导入要写几万个文件，手机端等不到回包就再点一次是常态：这里同步挡住第二次提交，
 		// 不至于按下两次就导入两遍（服务端也认同一个 token 只跑一次）。
 		const applyingRef = React.useRef(false)
