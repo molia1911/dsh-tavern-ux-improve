@@ -2272,6 +2272,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 			const TAVERN_WORKBENCH_DOCK_PIN_KEY = "dsh-tavern:workbench-tabdock-pinned:v1";
 			const TAVERN_WORKBENCH_DOCK_HOVER_DELAY_MS = 500;
 			const TAVERN_WORKBENCH_DOCK_CLICK_RACE_GUARD_MS = 220;
+			const TAVERN_WORKBENCH_DOCK_POINTER_FOCUS_GUARD_MS = 300;
 			function tavernWorkbenchCoarsePointer() {
 				try {
 					return Boolean(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches);
@@ -2411,6 +2412,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 				const dockCloseTimer = React.useRef(null);
 				const dockOpenTimer = React.useRef(null);
 				const dockAutoOpenedAtRef = React.useRef(0);
+				const dockPointerDownAtRef = React.useRef(0);
 				const dockHitRef = React.useRef(null);
 				const dockBarRef = React.useRef(null);
 				const dockSuppressFocusOpenRef = React.useRef(false);
@@ -2549,6 +2551,8 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 				function openDockPeek() {
 					if (dockPinned || coarsePointerRef.current) return;
 					if (dockSuppressFocusOpenRef.current) return;
+					// 鼠标/触摸按下会先触发 focus，随后 click 再切换一次；短时间内的指针 focus 不自动展开，避免首次点击被双重切换收回。
+					if (Date.now() - dockPointerDownAtRef.current <= TAVERN_WORKBENCH_DOCK_POINTER_FOCUS_GUARD_MS) return;
 					dockAutoOpenedAtRef.current = 0;
 					clearDockTimers();
 					setDockPeek(true);
@@ -2574,7 +2578,8 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 					if (!dockPeek) clearDockOpenTimer();
 				}
 				function handleDockPointerDown() {
-					// 点击按下时先撤销悬停/延迟关闭计时，避免松手前定时器触发后与 click 竞争。
+					// 点击按下时先撤销悬停/延迟关闭计时，避免松手前定时器触发后与 click 竞争；同时标记指针 focus，防止 focus 与 click 双重切换。
+					dockPointerDownAtRef.current = Date.now();
 					clearDockTimers();
 				}
 				function toggleDockPeek() {

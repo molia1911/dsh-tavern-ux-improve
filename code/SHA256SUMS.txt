@@ -1,7 +1,7 @@
 921634ab9283258537af80addf5b72778c29d6c97b0ef4088f82d59ec936e841  overlay/apps/dsh-tavern/bin/profile-installation.mjs
 01ad1ff64add56f265cd4f74af0ac0574f661273bf95cc382f0f84d68a7c3d52  overlay/apps/dsh-tavern/bin/system-appearance-title-patch.mjs
 9c4edbffed7b97257dbf935951f8e2bddf9fb0fac61f896bba5e17a7969cdc45  overlay/apps/dsh-tavern/tavern-plugin/lib/client-assets/tavern.css
-233cbd815babf47277e03f478ee98db491f381392466713ba4111733649580d8  overlay/apps/dsh-tavern/tavern-plugin/lib/client.js
+0f0af8cb99fbe511f440121ff72bc2d4f9273463664c6ad26a231beb567aa5a2  overlay/apps/dsh-tavern/tavern-plugin/lib/client.js
 4f964b550b9d4c223991113556db22bfb2c9a8f909ef3378c6626d6470119db5  overlay/apps/dsh-tavern/tavern-plugin/package.json
 f89c1c212daeab7bc4d362f3fc259a6effdad9ed2742fc003e26e92e16bd1c84  overlay/apps/dsh-tavern/tavern-plugin/src/client/asset-pack-setup-ui.js
 dafb2eb2f33acab6985b55255ca97468874418fd304ad24706ebea153e7bc454  overlay/apps/dsh-tavern/tavern-plugin/src/client/asset-pack-ui.js
@@ -39,7 +39,7 @@ d8f670e872400ff471e192e63f918cb23f702ec13f5c396eed4c51d55659cff2  overlay/apps/d
 cb72f4b65b8ecc34362e5c0cc0398ede35e93170606ce3a1a6498109fcf503c3  overlay/apps/dsh-tavern/tavern-plugin/src/client/features/worldbook-switcher.js
 4c22a6f04686f307252bf2be14dceff5e665961d9c5c75feb5480950542a594d  overlay/apps/dsh-tavern/tavern-plugin/src/client/full-template-executor.js
 c8ecad1ab0d3d968eff61fcf4bbd271ba712f3a695098cdec9727d24c145738a  overlay/apps/dsh-tavern/tavern-plugin/src/client/inline-field.js
-1c89ad5a41fd74f0fcebced150088ba181720db06d3af5477d1d215aa0e32687  overlay/apps/dsh-tavern/tavern-plugin/src/client/main.js
+4b8ffc3b7be92cd7f7010b039ee4a80fe2c85d9cc03ce02df37aaabd21ba2be1  overlay/apps/dsh-tavern/tavern-plugin/src/client/main.js
 f97728a22f409514785159e1f625b86f60006fa676de8852bdc29bc3038f4235  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/about-dialog.js
 f2d7aea341cb861d20b8f4aea2252920081e1a606b006cfbb43df2fe92d1d1eb  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/card-password.js
 a63f9fedc8f5686f0fde7f63bd681efa4d354272a88431b7d4bff38cd0afeaa0  overlay/apps/dsh-tavern/tavern-plugin/src/client/modules/confirm-dialog.js

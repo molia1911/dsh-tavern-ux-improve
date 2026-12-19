@@ -1,6 +1,6 @@
 {
   "name": "dsh-tavern-ux-improve-minimal-overlay",
-  "generatedAt": "2026-12-19T14:22:21.529Z",
+  "generatedAt": "2026-12-19T14:27:04.364Z",
   "upstream": {
     "repository": "https://github.com/flizzywine/dsh-tavern",
     "baselineCommit": "047bbf0e406ac7cefe083aee7157bccdad4c1257",
@@ -32,8 +32,8 @@
     {
       "status": "A",
       "path": "apps/dsh-tavern/tavern-plugin/lib/client.js",
-      "size": 8103560,
-      "sha256": "233cbd815babf47277e03f478ee98db491f381392466713ba4111733649580d8"
+      "size": 8103773,
+      "sha256": "0f0af8cb99fbe511f440121ff72bc2d4f9273463664c6ad26a231beb567aa5a2"
     },
     {
       "status": "M",
@@ -260,8 +260,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/main.js",
-      "size": 202896,
-      "sha256": "1c89ad5a41fd74f0fcebced150088ba181720db06d3af5477d1d215aa0e32687"
+      "size": 203396,
+      "sha256": "4b8ffc3b7be92cd7f7010b039ee4a80fe2c85d9cc03ce02df37aaabd21ba2be1"
     },
     {
       "status": "M",
