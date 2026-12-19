@@ -1749,15 +1749,15 @@
                 { name: "conversation.session.header.actions", id: "agent-preset", order: -10, priority: -1 },
                 () => null
             )), "dsh-tavern: hide host agent-preset label");
-            // the host subagent count dropdown is developer chrome in play (the breadcrumb copy is hidden in
-            // shell.css). A list slot shadows an id for every session, so the empty entry is registered only while a mounted
-            // play session has the debug view off; card sessions and the debug view keep the host entry.
+            // The host subagent count dropdown and the Tavern read-only menu expose the same catalog.
+            // Shadow the host entry for every play session; the Tavern menu remains available in debug
+            // mode and owns the single visible header action. Card sessions keep the host entry.
             let playShadowHolds = 0, releasePlayShadow = null;
             function holdPlayShadow() {
                 if (playShadowHolds++ === 0) releasePlayShadow = ctx.effect(() => slots.inject("conversation.session.header.actions", () => slots.register(
                     { name: "conversation.session.header.actions", id: "subagent-catalog", order: 10, priority: -1 },
                     () => null
-                )), "dsh-tavern: hide host subagent catalog in play");
+                )), "dsh-tavern: hide duplicate host subagent catalog in play");
                 return function () { if (--playShadowHolds === 0) { releasePlayShadow(); releasePlayShadow = null; } };
             }
             // on a phone the play top bar is the title and ⋯ only. The
@@ -1777,8 +1777,8 @@
                     const owner = ctx.sessions.subagentAddress(props.sessionId)?.parentSessionId || props.sessionId;
                     const play = isPlayMode(useTavernSessionMode(owner));
                     const preferences = React.useSyncExternalStore(displayPreferences.subscribe, displayPreferences.snapshot, displayPreferences.snapshot);
-                    const hide = play && preferences?.debugViewEnabled !== true;
-                    const phone = usePhoneWidth() && hide;
+                    const hide = play;
+                    const phone = usePhoneWidth() && play && preferences?.debugViewEnabled !== true;
                     React.useEffect(() => hide ? holdPlayShadow() : undefined, [hide]);
                     React.useEffect(() => phone ? holdPhoneShadow() : undefined, [phone]);
                     return null;

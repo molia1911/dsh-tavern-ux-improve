@@ -287,8 +287,9 @@ function createTavernStoryRowWindow(notify) {
 			if (!held || !root || !root.isConnected) return
 			const jumpToken = typeof root.getAttribute === 'function' ? (root.getAttribute('data-story-jump-token') || '') : ''
 			if (jumpToken !== held.jumpToken) return
-			const row = root.querySelector('[data-row-key="' + CSS.escape(held.key) + '"]')
-			if (!row) return
+			// 直接使用虚拟列表已登记的行节点，避免动态 key 拼接选择器，也不依赖部分宿主沙箱缺失的 CSS.escape。
+			const row = elements.get(held.key)
+			if (!row || !row.isConnected || row.closest('[data-conversation-scroll]') !== root) return
 			const delta = row.getBoundingClientRect().top - root.getBoundingClientRect().top - held.offset
 			if (Math.abs(delta) >= 1) root.scrollTop += delta
 		},
@@ -318,6 +319,43 @@ function useTavernStoryRowWindow(sessionId) {
 }
 
 // liveTavernView 只提供 Helper、变量和后台状态，不参与正文行的显隐。
+
+class TavernStoryFlowErrorBoundary extends React.Component {
+	constructor(props) {
+		super(props)
+		this.state = { error: null, resetKey: 0, sessionId: String(props.sessionId || '') }
+	}
+	static getDerivedStateFromProps(props, state) {
+		const sessionId = String(props.sessionId || '')
+		if (state.error && state.sessionId !== sessionId) return { error: null, sessionId: sessionId, resetKey: state.resetKey + 1 }
+		if (state.sessionId !== sessionId) return { sessionId: sessionId }
+		return null
+	}
+	static getDerivedStateFromError(error) { return { error: error || new Error('story render failed') } }
+	componentDidCatch(error, info) {
+		try { console.error('[dsh-tavern] story transcript render error', error, info && info.componentStack) } catch (_) {}
+	}
+	retry() {
+		this.setState(function (state) { return { error: null, resetKey: state.resetKey + 1 } })
+	}
+	render() {
+		if (!this.state.error) {
+			return React.createElement(React.Fragment, { key: 'story-flow-reset-' + this.state.resetKey }, this.props.children)
+		}
+		const error = this.state.error
+		return React.createElement('div', {
+			className: 'dsh-tavern-story-transcript-row dsh-tavern-story-error',
+			role: 'alert',
+			'data-story-transcript': 'error-boundary',
+			'data-error-name': error && error.name ? String(error.name) : 'Error',
+			'data-error-message': error && error.message ? String(error.message).slice(0, 300) : '',
+		},
+			React.createElement('span', null, '正文渲染出现异常，对话数据未删除。可先尝试重新读取；若仍异常，请刷新页面。'),
+			React.createElement('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' } },
+				React.createElement('button', { type: 'button', className: 'dsh-tavern-btn tui-btn', onClick: this.retry.bind(this) }, '重试渲染'),
+				React.createElement('button', { type: 'button', className: 'dsh-tavern-btn tui-btn', onClick: function () { window.location.reload() } }, '刷新页面')))
+	}
+}
 
 function createTavernStoryTranscriptFeature(deps) {
 	if (typeof tavernStoryTranscriptRows !== 'function' || typeof tavernStoryTranscriptStreamRows !== 'function') {
@@ -1442,7 +1480,16 @@ function createTavernStoryTranscriptFeature(deps) {
 
 	function TavernStoryTranscriptContent(props) {
 		const state = props.state
-		const transcript = props.transcript || state.transcript
+		const rawTranscript = props.transcript || state.transcript
+		const retainedTranscriptRef = React.useRef({ sessionId: '', transcript: null })
+		const rawHasRows = Boolean(rawTranscript && Array.isArray(rawTranscript.messages) && rawTranscript.messages.length > 0)
+		if (rawHasRows) retainedTranscriptRef.current = { sessionId: String(props.sessionId || ''), transcript: rawTranscript }
+		const transientRefreshing = props.running === true || Boolean(props.partial) || state.status === 'refreshing'
+		const transientEmpty = Boolean(transientRefreshing && (!rawTranscript
+			|| (Array.isArray(rawTranscript.messages) && rawTranscript.messages.length === 0)))
+		const retainMatch = retainedTranscriptRef.current.sessionId === String(props.sessionId || '')
+			&& retainedTranscriptRef.current.transcript
+		const transcript = transientEmpty && retainMatch ? retainedTranscriptRef.current.transcript : rawTranscript
 		let error = null
 		if (state.status === 'error') {
 			error = h('div', { className: 'dsh-tavern-story-transcript-row dsh-tavern-story-error', role: 'alert', 'data-story-transcript': 'story' },
@@ -1621,9 +1668,9 @@ function createTavernStoryTranscriptFeature(deps) {
 		}, 'dsh-tavern: story external history')
 		ctx.effect(function () {
 			return installTavernHostChatFlow(slots, function (props, renderNative) {
-				return h(TavernStoryTranscriptFlow, Object.assign({}, props, {
+				return h(TavernStoryFlowErrorBoundary, { sessionId: props.sessionId || props.conversationId || props.chatId || '' }, h(TavernStoryTranscriptFlow, Object.assign({}, props, {
 					renderNative: renderNative, store: options.store, executeSlash: props.executeSlash || flowExecuteSlash
-				}))
+				})))
 			})
 		}, 'dsh-tavern: story transcript flow')
 		if (ctx.sessions && ctx.sessions.list && typeof ctx.sessions.list.subscribe === 'function') ctx.effect(function () {

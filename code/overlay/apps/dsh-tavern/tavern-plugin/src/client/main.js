@@ -1086,7 +1086,7 @@ window.__ModuleLoader__.load({
 			{ pageId: "dsh-tavern:story-graph", label: "剧情图", hint: "人物关系与剧情走向", zone: "play", group: "aux" },
 			{ pageId: "dsh-tavern:cards", label: "人物卡库", hint: "角色卡与详情", zone: "card", group: "core" },
 			{ pageId: "dsh-tavern:worldbooks", label: "世界书库", hint: "设定与条目", zone: "card", group: "core" },
-			{ pageId: "dsh-tavern:presets", label: "酒馆预设库", hint: "酒馆预设文件与导入导出", zone: "card", group: "core", hostPageId: "dsh-tavern:presets", defaultMeta: { section: "preset", source: "workbench" } },
+			{ pageId: "dsh-tavern:presets", label: "酒馆预设库", hint: "生成预设、提示词顺序与导入导出", zone: "play", group: "core", hostPageId: "dsh-tavern:presets", defaultMeta: { section: "preset", source: "workbench" } },
 			{ pageId: "dsh-tavern:resources", label: "剧本库", hint: "剧本与参考素材", zone: "card", group: "core" },
 			{ pageId: "dsh-tavern:player-personas", label: "人设管理", hint: "玩家身份与人设", zone: "play", group: "aux" },
 			{ pageId: "dsh-tavern:guide-library", label: "Guide 库", hint: "设计规范与阅读", zone: "card", group: "aux" },
@@ -1160,12 +1160,60 @@ window.__ModuleLoader__.load({
 			return "对局辅助面板";
 		}
 
+		// 文件树/Git 与任务/Side Chat 一样直接挂载宿主 descriptor，由工作台适配层承接
+		// tab meta 和跨页签跳转；终端仍属于宿主底部进程面板，保留原生桥接。
+		const TAVERN_WORKBENCH_BRIDGE_TOOLS = [
+			{ pageId: "subagent", label: "任务管理", hint: "在 Tavern 工作台内查看任务图谱、子代理进度与跳转", zone: "play", homeGroup: "play-agents", bridgeKind: "embeddedSidebar", embed: true },
+			{ pageId: "sidechat", label: "并行对话", hint: "不离开 Tavern 工作台，围绕当前会话开 Side Chat", zone: "play", homeGroup: "play-agents", bridgeKind: "embeddedSidebar", embed: true, defaultMeta: { autoCreate: true } },
+			{ pageId: "editor", label: "文件编辑器", hint: "在 Tavern 工作台内浏览文件树并编辑代码", zone: "settings", homeGroup: "settings-dev", bridgeKind: "embeddedSidebar", embed: true },
+			{ pageId: "git", label: "Git 面板", hint: "在 Tavern 工作台内查看改动、Diff、暂存与提交", zone: "settings", homeGroup: "settings-dev", bridgeKind: "embeddedSidebar", embed: true },
+			{ pageId: "terminal-bottom", label: "底部终端", hint: "宿主底部终端，保留进程与多标签状态", zone: "settings", homeGroup: "settings-dev", bridgeKind: "sidebar" }
+		];
+		const TAVERN_WORKBENCH_INTERNAL_EMBEDDED_PAGES = {
+			diff: { pageId: "diff", label: "代码差异", hint: "查看 Git 文件差异", zone: "settings", homeGroup: "settings-dev", bridgeKind: "embeddedSidebar", embed: true, internal: true }
+		};
+		const TAVERN_WORKBENCH_EMBEDDED_OPEN_TYPES = new Set(["editor", "git", "diff"]);
+		// 通用宿主设置与左下角原生设置入口完全同目的地，不再在工作台复制一张同构卡片；
+		// 这里只保留需要深链到具体分区的入口。
+		const TAVERN_WORKBENCH_HOST_LINKS = [
+			{ pageId: "dsh-tavern:host-settings-model", label: "模型与供应商", hint: "直达宿主模型服务、密钥与路由设置", zone: "settings", homeGroup: "settings-host", bridgeKind: "hostSettings", hostSection: "模型" },
+			{ pageId: "dsh-tavern:host-settings-cards", label: "侧边卡片管理", hint: "配置右侧栏、底部工作台与预览插件", zone: "settings", homeGroup: "settings-host", bridgeKind: "hostSettings", hostSection: "侧边卡片" }
+		];
+		function tavernWorkbenchHasWebTerminals(ctx) {
+			try {
+				const service = ctx && typeof ctx.get === "function" ? ctx.get("webTerminals") : (ctx && ctx.webTerminals);
+				return Boolean(service) && typeof service.view === "function" && typeof service.close === "function" && typeof service.recover === "function";
+			} catch (_) { return false; }
+		}
+		function tavernWorkbenchBridgeDefs(ctx, svc, descriptorById) {
+			const tools = TAVERN_WORKBENCH_BRIDGE_TOOLS.filter(function (def) {
+				if (!tavernWorkbenchTabEnabled(svc, def.pageId)) return false;
+				const descriptor = descriptorById && descriptorById[def.pageId];
+				if (descriptor && descriptor.hidden === true) return false;
+				if (descriptor && typeof descriptor.available === "function") {
+					try { if (descriptor.available({}) === false) return false; } catch (_) { /* 旧描述符不接受空上下文时按可用处理 */ }
+				}
+				return true;
+			}).map(function (def) {
+				const next = Object.assign({ bridge: true }, def);
+				if (def.pageId === "terminal-bottom" && !tavernWorkbenchHasWebTerminals(ctx)) {
+					next.unavailableReason = "当前宿主未提供终端能力；可使用系统终端，或启用宿主终端服务后再打开。";
+				}
+				return next;
+			});
+			const links = TAVERN_WORKBENCH_HOST_LINKS
+				.filter(function () { return typeof openSettingsSection === "function"; })
+				.map(function (def) { return Object.assign({ bridge: true }, def); });
+			return tools.concat(links);
+		}
+
 		// 首页分组按“入口管理的对象/使用时机”划分，而不是按使用频率划分。
 		// 第三方动态面板没有显式归属时，游玩插件进入“玩法扩展”，设置插件进入“扩展设置”。
 		const TAVERN_WORKBENCH_HOME_GROUPS = {
 			play: [
 				{ id: "session-stage", label: "对局与舞台" },
 				{ id: "story-identity", label: "剧情与身份" },
+				{ id: "play-agents", label: "任务与并行对话" },
 				{ id: "play-extensions", label: "玩法扩展" }
 			],
 			card: [
@@ -1174,8 +1222,11 @@ window.__ModuleLoader__.load({
 				{ id: "card-guidance", label: "规范与记录" }
 			],
 			settings: [
-				{ id: "settings-general", label: "全局与数据" },
-				{ id: "settings-extensions", label: "扩展设置" }
+				{ id: "settings-general", label: "创作规则与舞台" },
+				{ id: "settings-extensions", label: "Tavern 扩展" },
+				{ id: "settings-host", label: "宿主与模型" },
+				{ id: "settings-data", label: "数据与维护" },
+				{ id: "settings-dev", label: "文件 / Git / 终端", defaultCollapsed: true }
 			]
 		};
 		const TAVERN_WORKBENCH_HOME_GROUP_BY_PAGE = {
@@ -1183,12 +1234,13 @@ window.__ModuleLoader__.load({
 			"dsh-tavern:conversation-settings": "session-stage",
 			"dsh-tavern:bubbles": "session-stage",
 			"dsh-asset-library:library": "session-stage",
+			"dsh-tavern:presets": "session-stage",
 			"dsh-tavern:story-graph": "story-identity",
 			"dsh-tavern:virtual-skills": "story-identity",
 			"dsh-tavern:player-personas": "story-identity",
+			"tavern-plugin:dsh-tavern-STcontext:st-context": "play-extensions",
 			"dsh-tavern:cards": "card-assets",
 			"dsh-tavern:worldbooks": "card-assets",
-			"dsh-tavern:presets": "card-assets",
 			"dsh-tavern:resources": "card-assets",
 			"dsh-tavern:card-persona-center": "card-runtime",
 			"dsh-tavern:regex-library": "card-runtime",
@@ -1198,7 +1250,15 @@ window.__ModuleLoader__.load({
 			"dsh-tavern:card-memory": "card-guidance",
 			"dsh-tavern:stage-config": "settings-general",
 			"dsh-tavern:system-prompt-center": "settings-general",
-			"dsh-tavern:transfer": "settings-general"
+			"dsh-tavern:transfer": "settings-data",
+			"subagent": "play-agents",
+			"sidechat": "play-agents",
+			"editor": "settings-dev",
+			"git": "settings-dev",
+			"diff": "settings-dev",
+			"terminal-bottom": "settings-dev",
+			"dsh-tavern:host-settings-model": "settings-host",
+			"dsh-tavern:host-settings-cards": "settings-host"
 		};
 		const TAVERN_WORKBENCH_STORY_GROUP_PATTERN = /(memory-book|story-graph|plot-compass|story-director|style-recall|stcontext|player-personas|virtual-skills)/i;
 		function tavernWorkbenchHomeGroupId(def) {
@@ -1207,12 +1267,22 @@ window.__ModuleLoader__.load({
 			if (TAVERN_WORKBENCH_HOME_GROUP_BY_PAGE[def.pageId]) return TAVERN_WORKBENCH_HOME_GROUP_BY_PAGE[def.pageId];
 			const pageId = String(def.pageId || "");
 			if (def.zone === "play") {
+				if (/^(subagent|sidechat)$/i.test(pageId)) return "play-agents";
 				if (TAVERN_WORKBENCH_STORY_GROUP_PATTERN.test(pageId)) return "story-identity";
 				if (/asset-library|bubbles|stage|background/i.test(pageId)) return "session-stage";
 				return "play-extensions";
 			}
 			if (def.zone === "card") return "card-runtime";
+			if (/transfer|backup|export|import|storage|maintenance|data/i.test(pageId)) return "settings-data";
+			if (/editor|git|terminal|file-explorer|files/i.test(pageId)) return "settings-dev";
+			if (/model|provider|host-settings|appearance|theme|shortcut|sidebar-card/i.test(pageId)) return "settings-host";
 			return "settings-extensions";
+		}
+		function tavernWorkbenchIsGroupCollapsed(collapsedGroups, zoneId, group) {
+			const key = zoneId + ":" + (group && group.id);
+			const saved = collapsedGroups ? collapsedGroups[key] : undefined;
+			if (typeof saved === "boolean") return saved;
+			return Boolean(group && group.defaultCollapsed === true);
 		}
 		function tavernWorkbenchGroupHomePages(zoneId, pages) {
 			const groups = TAVERN_WORKBENCH_HOME_GROUPS[zoneId] || [{ id: "home-more", label: "更多" }];
@@ -1224,7 +1294,7 @@ window.__ModuleLoader__.load({
 					sequence += 1;
 					items.push({ page: page, order: sequence });
 				});
-				return { id: group.id, label: group.label, items: items };
+				return { id: group.id, label: group.label, defaultCollapsed: group.defaultCollapsed === true, items: items };
 			}).filter(function (group) { return group.items.length > 0; });
 		}
 		const TAVERN_WORKBENCH_COLLAPSED_GROUPS_KEY = "dsh-tavern:workbench-home-collapsed:v1";
@@ -1247,10 +1317,13 @@ window.__ModuleLoader__.load({
 					window.removeEventListener(TAVERN_WORKBENCH_COLLAPSED_GROUPS_EVENT, sync);
 				};
 			}, []);
-			const toggle = React.useCallback(function (groupKey) {
+			const toggle = React.useCallback(function (groupKey, currentlyCollapsed) {
 				setCollapsed(function (previous) {
+					const wasCollapsed = typeof currentlyCollapsed === "boolean"
+						? currentlyCollapsed
+						: previous[groupKey] === true;
 					const next = Object.assign({}, previous);
-					next[groupKey] = previous[groupKey] !== true;
+					next[groupKey] = !wasCollapsed;
 					try { window.localStorage.setItem(TAVERN_WORKBENCH_COLLAPSED_GROUPS_KEY, JSON.stringify(next)); } catch (_) {}
 					try { window.dispatchEvent(new Event(TAVERN_WORKBENCH_COLLAPSED_GROUPS_EVENT)); } catch (_) {}
 					return next;
@@ -1308,6 +1381,134 @@ window.__ModuleLoader__.load({
             tavernSidebarOpens.set(key, operation);
             return operation;
         }
+
+		function openTavernWorkbenchBridge(def, ctx, sessionId) {
+			if (!def || def.bridge !== true) return Promise.resolve(false);
+			if (def.bridgeKind === "hostSettings") {
+				try {
+					if (typeof openSettingsSection !== "function") return Promise.resolve(false);
+					openSettingsSection(def.hostSection || "");
+					return Promise.resolve(true);
+				} catch (error) {
+					try { tavernErrorHub.report("打开宿主设置", error); } catch (_) {}
+					return Promise.resolve(false);
+				}
+			}
+			const seed = {
+				type: def.bridgeTabId || def.pageId,
+				meta: def.bridgeMeta && typeof def.bridgeMeta === "object" ? def.bridgeMeta : null
+			};
+			return openTavernSidebarTab(ctx, seed, { sessionId: sessionId || undefined });
+		}
+
+		// 这些页面已由 Tavern 工作台承接（或仍是点击卡片时的临时原生桥接）。
+		// 宿主右侧 dock 会按 session 持久化并在重启后恢复它们，造成“明明合并过又回到旧页签”。
+		// 启动时只清理本次页面加载前已经落盘的旧 tab id，不关闭用户启动后新开的桥接页。
+		const TAVERN_RESTORED_DOCK_BRIDGE_KINDS = new Set([
+			"subagent", "sidechat", "git", "files", "editor", "terminal", "terminal-bottom"
+		]);
+		const TAVERN_HOST_RIGHT_DOCK_PREFIX = "dsh.sidebar-right.v1.";
+		function readTavernRestoredDockBridgeTabs() {
+			const restored = new Map();
+			try {
+				for (let i = 0; i < window.localStorage.length; i += 1) {
+					const key = window.localStorage.key(i);
+					if (!key || key.indexOf(TAVERN_HOST_RIGHT_DOCK_PREFIX) !== 0) continue;
+					const fallbackSessionId = key.slice(TAVERN_HOST_RIGHT_DOCK_PREFIX.length);
+					let raw = null;
+					try { raw = JSON.parse(window.localStorage.getItem(key) || "null"); } catch (_) { continue; }
+					const surfaces = raw && raw.bySession && typeof raw.bySession === "object"
+						? Object.entries(raw.bySession)
+						: [[fallbackSessionId, raw]];
+					for (const [sessionId, surface] of surfaces) {
+						const tabs = surface && surface.layout && surface.layout.tabs;
+						if (!tabs || typeof tabs !== "object") continue;
+						for (const tab of Object.values(tabs)) {
+							if (!tab || typeof tab.id !== "string" || !TAVERN_RESTORED_DOCK_BRIDGE_KINDS.has(tab.kind)) continue;
+							restored.set(tab.id, { sessionId: sessionId || fallbackSessionId, kind: tab.kind });
+						}
+					}
+				}
+			} catch (_) {}
+			return restored;
+		}
+		function persistedDockTabStillExists(tabId, sessionId) {
+			try {
+				const key = TAVERN_HOST_RIGHT_DOCK_PREFIX + sessionId;
+				const raw = JSON.parse(window.localStorage.getItem(key) || "null");
+				const surface = raw && raw.bySession && raw.bySession[sessionId] ? raw.bySession[sessionId] : raw;
+				return Boolean(surface && surface.layout && surface.layout.tabs && surface.layout.tabs[tabId]);
+			} catch (_) {
+				return false;
+			}
+		}
+		function purgeTavernPersistedDockBridgeSession(sessionId) {
+			if (!sessionId) return 0;
+			const key = TAVERN_HOST_RIGHT_DOCK_PREFIX + sessionId;
+			let raw = null;
+			try { raw = JSON.parse(window.localStorage.getItem(key) || "null"); } catch (_) { return 0; }
+			if (!raw) return 0;
+			const surface = raw.bySession && raw.bySession[sessionId] ? raw.bySession[sessionId] : raw;
+			const layout = surface && surface.layout;
+			const tabs = layout && layout.tabs;
+			if (!tabs || typeof tabs !== "object") return 0;
+			const removed = new Set();
+			for (const [tabId, tab] of Object.entries(tabs)) {
+				if (tab && TAVERN_RESTORED_DOCK_BRIDGE_KINDS.has(tab.kind)) {
+					delete tabs[tabId];
+					removed.add(tabId);
+				}
+			}
+			if (!removed.size) return 0;
+			const nodes = layout.nodes && typeof layout.nodes === "object" ? Object.values(layout.nodes) : [];
+			for (const node of nodes) {
+				if (!node || !Array.isArray(node.tabs)) continue;
+				node.tabs = node.tabs.filter(function (tabId) { return !removed.has(tabId); });
+				if (removed.has(node.activeTabId)) node.activeTabId = node.tabs[0] || null;
+			}
+			try { window.localStorage.setItem(key, JSON.stringify(raw)); } catch (_) {}
+			return removed.size;
+		}
+		function closeTavernRestoredDockBridgeTabs(ctx, pending) {
+			let right = null;
+			let activeSessionId = "";
+			const sidebarSessions = new Set();
+			try {
+				right = ctx && typeof ctx.get === "function" ? ctx.get("sidebarRight") : null;
+				const screen = right && typeof right.screen === "function" ? right.screen() : null;
+				activeSessionId = screen && screen.sessionId;
+			} catch (_) {}
+			try {
+				const snapshot = ctx && ctx.sessions && ctx.sessions.list && ctx.sessions.list.getSnapshot();
+				if (!activeSessionId && snapshot) activeSessionId = snapshot.current;
+				for (const row of Object.values((snapshot && snapshot.byId) || {})) {
+					if (row && row.id && row.retainedBy && (row.retainedBy.sidebarView ?? 0) > 0) sidebarSessions.add(row.id);
+				}
+			} catch (_) {}
+			for (const [tabId, info] of [...pending.entries()]) {
+				if (!persistedDockTabStillExists(tabId, info.sessionId)) {
+					pending.delete(tabId);
+					continue;
+				}
+				// 未挂载的旧会话不会响应 closeIn；在宿主切换并 adopt 它之前直接清理持久化布局。
+				// 当前/仍保留 sidebar surface 的会话走公开关闭 API，避免与内存 store 互相覆盖。
+				const canCloseInMemory = info.sessionId === activeSessionId || sidebarSessions.has(info.sessionId);
+				if (!canCloseInMemory) {
+					try {
+						purgeTavernPersistedDockBridgeSession(info.sessionId);
+						pending.delete(tabId);
+					} catch (_) {}
+					continue;
+				}
+				try {
+					if (right && typeof right.closeIn === "function") {
+						right.closeIn(info.sessionId, tabId);
+					} else if (ctx && ctx.betterSidebar && typeof ctx.betterSidebar.closeTab === "function") {
+						ctx.betterSidebar.closeTab(tabId, { sessionId: info.sessionId });
+					}
+				} catch (_) {}
+			}
+		}
 
 		function openPlayChatDebugWorkspace(sourceSessionId, turn) {
 			return new Promise(function (resolve, reject) {
@@ -1761,7 +1962,7 @@ function clipReplayCore() {
 				PluginActions: TavernPluginMessageActions
 			}
 		});
-		const inject = ["slots", "sessions", "workspaces", "layout", "connection", "conversation", "commandUi", "inputTriggers", "betterSidebar", "remote", "remote.commands", "remote.session", "tavernSessionSignals", "theme", "modelDirectories", "remote.settings"]; // host theme, shared model directory, settings writes (「能看图」)
+		const inject = ["slots", "sessions", "workspaces", "layout", "connection", "conversation", "commandUi", "inputTriggers", "betterSidebar", "locale", "remote", "remote.commands", "remote.session", "tavernSessionSignals", "theme", "modelDirectories", "remote.settings"]; // host theme, shared model directory, settings writes (「能看图」)
 
 		// @include tavern-presentation.js
 
@@ -2055,6 +2256,69 @@ function clipReplayCore() {
 			tavernSessionSignals = signals;
 			ctx.effect(function () { return function () { if (tavernSessionSignals === signals) tavernSessionSignals = undefined; }; }, "dsh-tavern: remote session signals");
 			ctx.effect(function () { return tavernRuntimeGenerationMonitor.start(); }, "dsh-tavern: runtime generation monitor");
+			ctx.effect(function () {
+				function resolveSessionId(detail) {
+					if (detail && typeof detail.sessionId === "string" && detail.sessionId) return detail.sessionId;
+					try {
+						const snapshot = ctx.sessions && ctx.sessions.list && ctx.sessions.list.getSnapshot();
+						if (snapshot && snapshot.current) return snapshot.current;
+						if (snapshot && snapshot.byId) {
+							const retained = Object.values(snapshot.byId).find(function (row) {
+								return row && row.retainedBy && (row.retainedBy.mainView ?? 0) > 0;
+							});
+							if (retained && retained.id) return retained.id;
+						}
+					} catch (_) {}
+					try {
+						const prefix = TAVERN_WORKBENCH_STORAGE_PREFIX;
+						const key = Object.keys(window.localStorage).find(function (name) { return name.indexOf(prefix) === 0; });
+						if (key) return key.slice(prefix.length);
+					} catch (_) {}
+					return "";
+				}
+				function onOpenWorkbenchPage(event) {
+					const detail = event && event.detail && typeof event.detail === "object" ? event.detail : {};
+					const pageId = typeof detail.pageId === "string" ? detail.pageId : "subagent";
+					const sessionId = resolveSessionId(detail);
+					if (!sessionId) return;
+					const host = tavernWorkbenchHosts.get(sessionId);
+					try {
+						if (host && typeof host.openPage === "function") {
+							if (host.tabId && ctx.betterSidebar && typeof ctx.betterSidebar.activateTab === "function") {
+								ctx.betterSidebar.activateTab(host.tabId, { sessionId: sessionId });
+							}
+							host.openPage(pageId, detail.meta || null);
+							return;
+						}
+					} catch (_) {}
+					Promise.resolve(openTavernSidebarTab(ctx, { type: pageId, meta: detail.meta || null }, { sessionId: sessionId }))
+						.catch(function (error) { console.warn("[DSH Tavern] 打开 Tavern 工作台失败", error); });
+				}
+				window.addEventListener("dsh-tavern:open-workbench-page", onOpenWorkbenchPage);
+				return function () { window.removeEventListener("dsh-tavern:open-workbench-page", onOpenWorkbenchPage); };
+			}, "dsh-tavern: open embedded workbench page event");
+			ctx.effect(function () {
+				const pending = readTavernRestoredDockBridgeTabs();
+				if (!pending.size) return function () {};
+				let attempts = 0;
+				const timer = window.setInterval(function () {
+					attempts += 1;
+					closeTavernRestoredDockBridgeTabs(ctx, pending);
+					if (!pending.size || attempts >= 120) window.clearInterval(timer);
+				}, 1000);
+				let unsubscribeSessions = null;
+				try {
+					if (ctx.sessions && ctx.sessions.list && typeof ctx.sessions.list.subscribe === "function") {
+						unsubscribeSessions = ctx.sessions.list.subscribe(function () {
+							closeTavernRestoredDockBridgeTabs(ctx, pending);
+						});
+					}
+				} catch (_) {}
+				return function () {
+					window.clearInterval(timer);
+					if (typeof unsubscribeSessions === "function") unsubscribeSessions();
+				};
+			}, "dsh-tavern: reconcile restored host dock bridge tabs");
             ctx.effect(() => installStCompatClientHttpLayer({
                 window,
                 rpc,
@@ -2321,7 +2585,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 							if (!isTavernWorkbenchPageId(pageId) || pageId === "dsh-tavern:virtual-skills" || seen[pageId] || seenAcrossZones[pageId]) return;
 							seen[pageId] = true;
 							seenAcrossZones[pageId] = true;
-							tabs.push({ pageId: pageId, meta: item.meta && typeof item.meta === "object" ? item.meta : null });
+							tabs.push({ pageId: pageId, meta: item.meta && typeof item.meta === "object" ? item.meta : null, title: typeof item.title === "string" ? item.title : "" });
 						});
 						base.zones[zoneId].tabs = tabs;
 						base.zones[zoneId].activePageId = typeof source.activePageId === "string" && tabs.some(function (tab) { return tab.pageId === source.activePageId; }) ? source.activePageId : null;
@@ -2446,6 +2710,11 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 					const title = typeof descriptor.title === "function" ? descriptor.title() : (descriptor.title || id);
 					pageDefsAll.push(tavernWorkbenchDynamicDef(id, title));
 				});
+				tavernWorkbenchBridgeDefs(ctx, svc, descriptorById).forEach(function (def) {
+					if (seenPageIds[def.pageId]) return;
+					seenPageIds[def.pageId] = true;
+					pageDefsAll.push(def);
+				});
 				const pageDefs = pageDefsAll.filter(function (def) { return tavernWorkbenchPageAvailable(def, mode); });
 				const blockedZoneCounts = { play: 0, card: 0, settings: 0 };
 				pageDefsAll.forEach(function (def) {
@@ -2458,7 +2727,10 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 				const workbenchSelfDisabled = !tavernWorkbenchTabEnabled(svc, "dsh-tavern:workbench");
 
 				function resolvePageDef(pageId) {
-					return pageDefById[pageId] || TAVERN_WORKBENCH_PAGE_BY_ID[pageId] || { pageId: pageId, label: String(pageId || "").replace(/^dsh-tavern:/, ""), hint: "酒馆扩展页面", zone: "settings", group: "aux" };
+					return pageDefById[pageId]
+						|| TAVERN_WORKBENCH_PAGE_BY_ID[pageId]
+						|| TAVERN_WORKBENCH_INTERNAL_EMBEDDED_PAGES[pageId]
+						|| { pageId: pageId, label: String(pageId || "").replace(/^dsh-tavern:/, ""), hint: "酒馆扩展页面", zone: "settings", group: "aux" };
 				}
 
 				const defaultZone = isPlayMode(mode) ? "play" : "card";
@@ -2479,13 +2751,25 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 				function openPage(pageId, meta) {
 					const def = resolvePageDef(pageId);
 					if (!def || !def.pageId) return false;
-					if (!tavernWorkbenchTabEnabled(svc, def.pageId)) {
-						setWorkbenchNotice(tavernWorkbenchDisabledText(def));
+					if (!tavernWorkbenchPageAvailable(def, mode)) {
+						setWorkbenchNotice(tavernWorkbenchPlayBlockedText(def));
 						setPickerOpen(false);
 						return false;
 					}
-					if (!tavernWorkbenchPageAvailable(def, mode)) {
-						setWorkbenchNotice(tavernWorkbenchPlayBlockedText(def));
+					if (def.bridge === true && def.embed !== true) {
+						setPickerOpen(false);
+						if (def.unavailableReason) {
+							setWorkbenchNotice(def.unavailableReason);
+							return false;
+						}
+						setWorkbenchNotice("");
+						Promise.resolve(openTavernWorkbenchBridge(def, ctx, sessionId)).then(function (opened) {
+							if (!opened) setWorkbenchNotice("宿主面板暂不可用，可在「设置 → 侧边卡片」确认该入口已启用。");
+						});
+						return true;
+					}
+					if (!tavernWorkbenchTabEnabled(svc, def.pageId)) {
+						setWorkbenchNotice(tavernWorkbenchDisabledText(def));
 						setPickerOpen(false);
 						return false;
 					}
@@ -2494,12 +2778,13 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 					setWorkspace(function (prev) {
 						const zone = prev.zones[zoneId] || { tabs: [], activePageId: null };
 						const index = zone.tabs.findIndex(function (tab) { return tab.pageId === pageId; });
+						const incomingMeta = meta && typeof meta === "object" ? meta : null;
 						let tabs;
 						if (index >= 0) {
 							tabs = zone.tabs.slice();
-							tabs[index] = Object.assign({}, tabs[index], { meta: meta && typeof meta === "object" ? meta : tabs[index].meta });
+							tabs[index] = Object.assign({}, tabs[index], { meta: Object.assign({}, def.defaultMeta || {}, tabs[index].meta || {}, incomingMeta || {}) });
 						} else {
-							tabs = zone.tabs.concat([{ pageId: pageId, meta: meta && typeof meta === "object" ? meta : null }]);
+							tabs = zone.tabs.concat([{ pageId: pageId, meta: Object.assign({}, def.defaultMeta || {}, incomingMeta || {}) }]);
 						}
 						const nextZones = Object.assign({}, prev.zones);
 						Object.keys(nextZones).forEach(function (otherZoneId) {
@@ -2537,6 +2822,97 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 						nextZones[zoneId] = Object.assign({}, zone, { tabs: tabs, activePageId: active });
 						return Object.assign({}, prev, { zones: nextZones });
 					});
+				}
+				const embeddedHostAdapters = React.useRef(new Map());
+				function patchEmbeddedHostTab(pageId, patch) {
+					if (!patch || typeof patch !== "object") return;
+					setWorkspace(function (prev) {
+						let changed = false;
+						const zones = Object.assign({}, prev.zones);
+						Object.keys(zones).forEach(function (zoneId) {
+							const zone = zones[zoneId];
+							if (!zone || !Array.isArray(zone.tabs) || !zone.tabs.some(function (tab) { return tab.pageId === pageId; })) return;
+							const tabs = zone.tabs.map(function (tab) {
+								if (tab.pageId !== pageId) return tab;
+								changed = true;
+								const nextTab = Object.assign({}, tab);
+								if (patch.meta && typeof patch.meta === "object") nextTab.meta = Object.assign({}, tab.meta || {}, patch.meta);
+								if (typeof patch.title === "string") nextTab.title = patch.title;
+								return nextTab;
+							});
+							zones[zoneId] = Object.assign({}, zone, { tabs: tabs });
+						});
+						return changed ? Object.assign({}, prev, { zones: zones }) : prev;
+					});
+				}
+				function embeddedHostContext(tab) {
+					const pageId = tab.pageId;
+					const cached = embeddedHostAdapters.current.get(pageId);
+					if (cached) return cached;
+					const updateHostTab = function (_hostTabId, patch) { patchEmbeddedHostTab(pageId, patch); };
+					const openEmbeddedTab = function (seed, openScope) {
+						const type = seed && typeof seed === "object" ? seed.type : "";
+						if (TAVERN_WORKBENCH_EMBEDDED_OPEN_TYPES.has(type) && openPageRef.current) {
+							const incoming = seed.meta && typeof seed.meta === "object" ? seed.meta : {};
+							const meta = Object.assign({}, incoming);
+							Object.keys(seed || {}).forEach(function (key) {
+								if (key !== "type" && key !== "meta") meta[key] = seed[key];
+							});
+							try {
+								openPageRef.current(type, meta);
+								return Promise.resolve(true);
+							} catch (error) {
+								console.warn("[DSH Tavern] 工作台内打开宿主面板失败", error);
+							}
+						}
+						const real = ctx && ctx.betterSidebar;
+						return real && typeof real.openTab === "function"
+							? real.openTab(seed, openScope)
+							: Promise.resolve(false);
+					};
+					const sidebarProxy = new Proxy({}, {
+						get: function (_target, property) {
+							if (property === "updateTab") return updateHostTab;
+							if (property === "openTab") return openEmbeddedTab;
+							const real = ctx && ctx.betterSidebar;
+							const value = real ? real[property] : undefined;
+							return typeof value === "function" ? value.bind(real) : value;
+						}
+					});
+					// 不能用 Object.create(ctx) 后覆盖属性：Cordis 的 locale 等服务 getter
+					// 依赖原始 context 作为 receiver，派生对象会触发 “without inject”。
+					// Proxy 只拦截 betterSidebar/get，其余属性仍以原始 ctx 为 receiver 读取。
+					const hostCtx = new Proxy(ctx || {}, {
+						get: function (target, property, receiver) {
+							if (property === "betterSidebar") return sidebarProxy;
+							if (property === "get") {
+								return function (name) {
+									if (name === "betterSidebar") return sidebarProxy;
+									if (target && typeof target.get === "function") return target.get.call(target, name);
+									return target ? target[name] : undefined;
+								};
+							}
+							let value;
+							try {
+								value = Reflect.get(target, property, target);
+							} catch (error) {
+								// Tavern 主插件未静态 inject 的宿主服务（如 locale），属性 getter
+								// 会被 Cordis 拦截；显式 get 可取得运行时服务实例。
+								if (
+									typeof property === "string" &&
+									error && /without inject/i.test(String(error.message || error)) &&
+									typeof target.get === "function"
+								) {
+									value = target.get(property);
+								} else {
+									throw error;
+								}
+							}
+							return typeof value === "function" ? value.bind(target) : value;
+						}
+					});
+					embeddedHostAdapters.current.set(pageId, hostCtx);
+					return hostCtx;
 				}
 				function clearDockCloseTimer() {
 					if (dockCloseTimer.current) { clearTimeout(dockCloseTimer.current); dockCloseTimer.current = null; }
@@ -2862,13 +3238,13 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 					function renderGroup(group) {
 						if (!group.items.length) return null;
 						const collapseKey = zoneId + ":" + group.id;
-						const isCollapsed = collapsedHomeGroups[collapseKey] === true;
+						const isCollapsed = tavernWorkbenchIsGroupCollapsed(collapsedHomeGroups, zoneId, group);
 						return h("section", { className: "dsh-tavern-wb-group" + (isCollapsed ? " is-collapsed" : ""), key: group.id },
 							h("button", {
 								type: "button",
 								className: "dsh-tavern-wb-group-toggle",
 								"aria-expanded": isCollapsed ? "false" : "true",
-								onClick: function () { toggleHomeGroup(collapseKey); }
+								onClick: function () { toggleHomeGroup(collapseKey, isCollapsed); }
 							},
 								h("span", { className: "dsh-tavern-wb-group-name" }, group.label),
 								h("span", { className: "dsh-tavern-wb-group-meta" },
@@ -2877,7 +3253,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 							isCollapsed ? null : h("div", { className: "dsh-tavern-wb-cards" },
 								group.items.map(function (item) {
 									const page = item.page;
-									return h("button", { key: page.pageId, type: "button", className: "dsh-tavern-wb-card", "data-wb-page-open": page.pageId, onClick: function () { openPage(page.pageId, page.defaultMeta || null); } },
+									return h("button", { key: page.pageId, type: "button", className: "dsh-tavern-wb-card" + (page.bridge ? " is-bridge" : "") + (page.unavailableReason ? " is-unavailable" : ""), "data-wb-page-open": page.pageId, "data-wb-bridge": page.bridge ? page.bridgeKind || "host" : undefined, "aria-disabled": page.unavailableReason ? "true" : undefined, onClick: function () { openPage(page.pageId, page.defaultMeta || null); } },
 										h("span", { className: "dsh-tavern-wb-card-mark", "aria-hidden": "true" }, String(item.order).padStart(2, "0")),
 										h("span", { className: "dsh-tavern-wb-card-copy" }, h("b", null, page.label), h("small", null, page.hint)));
 								})));
@@ -2902,9 +3278,44 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 						const descriptor = descriptorById[hostPageId] || (svc && typeof svc.getTab === "function" ? svc.getTab(hostPageId) : null);
 						let content;
 						if (descriptor && typeof descriptor.component === "function") {
-							const virtualTab = { id: "dsh-tavern:workbench-tab:" + tab.pageId, type: hostPageId, title: def.label, meta: effectiveMeta };
+							const embedded = def.embed === true;
+							const componentCtx = embedded ? embeddedHostContext(tab) : ctx;
+							const virtualTab = Object.assign(
+								{},
+								effectiveMeta && typeof effectiveMeta === "object" ? effectiveMeta : null,
+								{
+									id: "dsh-tavern:workbench-tab:" + tab.pageId,
+									type: hostPageId,
+									title: tab.title || def.label,
+									meta: effectiveMeta
+								}
+							);
+							const hostProps = {
+								ctx: componentCtx,
+								scope: scope,
+								tab: virtualTab,
+								visible: visible && isActive,
+								store: props.store
+							};
+							if (embedded && hostPageId === "subagent") {
+								hostProps.onSubagentJump = function (childSessionId) {
+									if (!childSessionId) return;
+									window.dispatchEvent(new CustomEvent("dsh-tavern:open-session", { detail: { sessionId: childSessionId } }));
+								};
+							}
+							if (embedded && hostPageId === "git") {
+								hostProps.onOpenDiff = function (diffSeed) {
+									// ChangesTab 回传的是 diffTabOf() 生成的完整 tab（真正的
+									// SidebarDiffRef 在其 .diff 字段）。统一走 openTab 适配层，
+									// 避免把整个 tab 当成 diff ref 后出现 undefined 标题/空 Diff。
+									const seed = diffSeed && diffSeed.type === "diff"
+										? diffSeed
+										: { type: "diff", diff: diffSeed };
+									componentCtx.betterSidebar.openTab(seed, { sessionId: scope && scope.sessionId });
+								};
+							}
 							content = h(TavernWorkbenchErrorBoundary, { key: "boundary:" + key },
-								h(descriptor.component, Object.assign({}, props, { ctx: ctx, scope: scope, tab: virtualTab, visible: visible && isActive, store: props.store })));
+								h(descriptor.component, Object.assign({}, props, hostProps)));
 						} else {
 							content = h("div", { className: "dsh-tavern-wb-missing" },
 								h("b", null, def.label + " 暂不可用"),
@@ -2915,7 +3326,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 							key: key,
 							hidden: !isActive,
 							ref: function (node) { const map = pageRefs.current; if (node) map.set(key, node); else map.delete(key); },
-							className: "dsh-tavern-wb-page" + (tuiMigrated ? " tui-page tui-page--embedded" : ""),
+							className: "dsh-tavern-wb-page" + (tuiMigrated ? " tui-page tui-page--embedded" : "") + (def.embed === true ? " is-host-embedded" : ""),
 							"data-wb-zone": zoneId,
 							"data-wb-page": tab.pageId,
 							role: "tabpanel",
@@ -3123,6 +3534,9 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 						if (typeof id !== "string" || !isTavernWorkbenchPageId(id) || TAVERN_WORKBENCH_PAGE_BY_ID[id] || !canRenderTavernPage(id)) return;
 						pageDefsAll.push(tavernWorkbenchDynamicDef(id, entry.label || entry.title || ""));
 					});
+					tavernWorkbenchBridgeDefs(ctx, ctx && ctx.betterSidebar, null).forEach(function (def) {
+						if (!pageDefsAll.some(function (existing) { return existing.pageId === def.pageId; })) pageDefsAll.push(def);
+					});
 					const pageDefs = pageDefsAll.filter(function (def) { return tavernWorkbenchPageAvailable(def, mode); });
 					const blockedZoneCounts = { play: 0, card: 0, settings: 0 };
 					pageDefsAll.forEach(function (def) {
@@ -3130,8 +3544,10 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 					});
 					const zonePages = { play: [], card: [], settings: [] };
 					pageDefs.forEach(function (def) { if (zonePages[def.zone]) zonePages[def.zone].push(def); });
+					const bridgePageIds = {};
+					pageDefsAll.forEach(function (def) { if (def.bridge === true) bridgePageIds[def.pageId] = true; });
 					const hostEntries = entries.filter(function (entry) {
-						if (!entry || typeof entry.id !== "string" || entry.id === "dsh-tavern:workbench") return false;
+						if (!entry || typeof entry.id !== "string" || entry.id === "dsh-tavern:workbench" || bridgePageIds[entry.id]) return false;
 						if (!tavernWorkbenchTabEnabled(ctx && ctx.betterSidebar, entry.id)) return false;
 						return !isTavernWorkbenchPageId(entry.id) || !canRenderTavernPage(entry.id);
 					});
@@ -3161,6 +3577,20 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 							setNotice(tavernWorkbenchPlayBlockedText(targetDef));
 							return;
 						}
+						if (targetDef && targetDef.bridge === true) {
+							if (targetDef.unavailableReason) {
+								setNotice(targetDef.unavailableReason);
+								return;
+							}
+							Promise.resolve(openTavernWorkbenchBridge(targetDef, ctx, sessionId)).then(function (opened) {
+								if (opened) {
+									try { if (tab.actions && typeof tab.actions.close === "function") tab.actions.close(); } catch (_) {}
+								} else {
+									setNotice("宿主面板暂不可用，可在「设置 → 侧边卡片」确认该入口已启用。");
+								}
+							});
+							return;
+						}
 						const initialMeta = meta || (targetDef && targetDef.defaultMeta) || null;
 						Promise.resolve(openTavernSidebarTab(ctx, { type: pageId, meta: initialMeta }, { sessionId: sessionId })).then(function (opened) {
 							if (opened) {
@@ -3179,13 +3609,13 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 						function renderGroup(group) {
 							if (!group.items.length) return null;
 							const collapseKey = activeZone + ":" + group.id;
-							const isCollapsed = collapsedHomeGroups[collapseKey] === true;
+							const isCollapsed = tavernWorkbenchIsGroupCollapsed(collapsedHomeGroups, activeZone, group);
 							return h("section", { className: "dsh-tavern-wb-group" + (isCollapsed ? " is-collapsed" : ""), key: group.id },
 								h("button", {
 									type: "button",
 									className: "dsh-tavern-wb-group-toggle",
 									"aria-expanded": isCollapsed ? "false" : "true",
-									onClick: function () { toggleHomeGroup(collapseKey); }
+									onClick: function () { toggleHomeGroup(collapseKey, isCollapsed); }
 								},
 									h("span", { className: "dsh-tavern-wb-group-name" }, group.label),
 									h("span", { className: "dsh-tavern-wb-group-meta" },
@@ -3194,7 +3624,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 								isCollapsed ? null : h("div", { className: "dsh-tavern-wb-cards" },
 									group.items.map(function (item) {
 										const page = item.page;
-										return h("button", { key: page.pageId, type: "button", className: "dsh-tavern-wb-card", "data-wb-page-open": page.pageId, title: page.label, onClick: function () { openTavernPage(page.pageId, page.defaultMeta || null); } },
+										return h("button", { key: page.pageId, type: "button", className: "dsh-tavern-wb-card" + (page.bridge ? " is-bridge" : "") + (page.unavailableReason ? " is-unavailable" : ""), "data-wb-page-open": page.pageId, "data-wb-bridge": page.bridge ? page.bridgeKind || "host" : undefined, "aria-disabled": page.unavailableReason ? "true" : undefined, title: page.label, onClick: function () { openTavernPage(page.pageId, page.defaultMeta || null); } },
 											h("span", { className: "dsh-tavern-wb-card-mark", "aria-hidden": "true" }, String(item.order).padStart(2, "0")),
 											h("span", { className: "dsh-tavern-wb-card-copy" }, h("b", null, page.label), h("small", null, page.hint)));
 									})));
