@@ -1,7 +1,7 @@
 // Decision models: the connections (provider, model, endpoint, key) and the default decision model are managed by the
 // host here, independent of which plugins are mounted. A plugin only picks, through DecisionModelField, whether its use
 // follows the default or one saved connection; it never handles addresses or credentials.
-function DecisionEditor({askConfirm, buttonClassName = "dsh-tavern-btn"}) {
+function DecisionEditor({askConfirm, buttonClassName = "dsh-tavern-btn tui-btn"}) {
 	const h = React.createElement;
 	const [view, setView] = React.useState(null), [draft, setDraft] = React.useState(null);
 	const [busy, setBusy] = React.useState(false), [notice, setNotice] = React.useState(""), [failure, setFailure] = React.useState("");

@@ -529,7 +529,7 @@
                 const [error, setError] = React.useState("");
                 return React.createElement("div", {className:"dsh-tavern-hint", "data-dsh-script-message":true},
                     React.createElement("p", null, status === "sent" ? (globalThis.__dshTavernT?.("assistantRenderer.42dd285d") ?? "卡片消息已提交。") : (globalThis.__dshTavernT?.("assistantRenderer.d4d764c7") ?? "有一条卡片准备的消息尚未发送。")),
-                    React.createElement("button", {type:"button", className:"dsh-tavern-btn", disabled:status !== "idle", onClick:async function () {
+                    React.createElement("button", {type:"button", className: "dsh-tavern-btn tui-btn", disabled:status !== "idle", onClick:async function () {
                         if (sending.current) return;
                         sending.current = true; setStatus("sending"); setError("");
                         try {
@@ -1348,8 +1348,8 @@
 							React.createElement("div", { style: { marginTop: "5px", textAlign: "right", color: "var(--dsw-alias-label-secondary, GrayText)", fontSize: "var(--fork-fs-meta)" } }, instruction.length + " / 2000"),
 							manualError ? React.createElement("div", { role: "alert", style: { marginTop: "8px", color: "var(--fork-danger)", fontSize: "var(--fork-fs-meta)" } }, manualError) : null,
 							React.createElement("div", { style: { display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "14px" } },
-								React.createElement("button", { type: "button", className: "dsh-tavern-btn", disabled: manualBusy, onClick: closeManual }, (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消")),
-								React.createElement("button", { type: "submit", className: "dsh-tavern-btn", disabled: manualBusy }, manualBusy ? (globalThis.__dshTavernT?.("common.10b2dbd5") ?? "正在提交…") : (globalThis.__dshTavernT?.("common.9eb42e1d") ?? "按要求配图"))))) : null)
+								React.createElement("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: manualBusy, onClick: closeManual }, (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消")),
+								React.createElement("button", { type: "submit", className: "dsh-tavern-btn tui-btn", disabled: manualBusy }, manualBusy ? (globalThis.__dshTavernT?.("common.10b2dbd5") ?? "正在提交…") : (globalThis.__dshTavernT?.("common.9eb42e1d") ?? "按要求配图"))))) : null)
 			}
 			function register(input) {
 				// uiWorkspace 由 dsh-client-ui-workspace 提供；缺失时（老宿主/未加载）退化为 sessions.retain。

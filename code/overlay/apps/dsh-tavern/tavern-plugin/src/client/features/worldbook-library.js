@@ -486,7 +486,7 @@
 					h(packUi.IconButton, { icon: "download", label: (globalThis.__dshTavernT?.("common.0270837c") ?? "导入世界书"), disabled: busy, "data-guide": "world-import", onClick: function () { importInput.current && importInput.current.click(); } }),
 					h("button", {
 						type: "button",
-						className: "dsh-tavern-btn dsh-tavern-context-replay",
+						className: "dsh-tavern-btn dsh-tavern-context-replay tui-btn",
 						onClick: function () {
 							try {
 								const guides = window.__dshTavernContextGuides;

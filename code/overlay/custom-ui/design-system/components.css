@@ -944,6 +944,9 @@ body.dsh-tavern-shell-active .dsh-tavern-wb-page[data-wb-page="dsh-tavern:regex-
   font-size: var(--tui-text-xs);
   line-height: 1.55;
 }
+body.dsh-tavern-shell-active .dsh-tavern-card-memory .dsh-tavern-memory-field textarea[rows="1"].tui-textarea {
+  min-height: var(--tui-control-md);
+}
 
 /* 减弱动效：只关闭过渡，保留加载指示与静态反馈。 */
 @media (prefers-reduced-motion: reduce) {

@@ -371,9 +371,9 @@
                 error || state?.phase === "failed" ? h("div", {className:"dsh-card-error",role:"alert"}, error || state.error) : null,
                 state?.sessions?.warning && state.phase !== "failed" ? h("div", {className:"dsh-tavern-status-empty",role:"note"}, state.sessions.warning) : null,
                 state?.phase === "failed" && !state.sessions?.ready ? h("div", {className:"dsh-tavern-status-empty"}, (globalThis.__dshTavernT?.("playControls.e03ab405") ?? "这局的旧会话日志暂时无法升级，原档已保留。请点「导出诊断文件」，把文件发给开发者（不含剧情正文）；修复发布后更新酒馆即可自动升级。想先接着玩，可以在左侧对话菜单「⋯」里用「存档救援」把剧情转到新对话。")) : null,
-                state?.phase === "failed" && !state.sessions?.ready ? h("button", {type:"button",className:"dsh-tavern-btn",onClick:() => downloadSessionDiagnostics({}, props.sessionId).catch(err => setError((globalThis.__dshTavernT ? globalThis.__dshTavernT("playControls.4641fdba", { p0: String(err.message || err) }) : ("导出诊断文件失败：" + String(err.message || err)))))}, (globalThis.__dshTavernT?.("playControls.0c0b3afa") ?? "导出诊断文件")) : null,
-                !state ? h("button", {className:"dsh-tavern-btn",onClick:()=>setRefresh(value=>value+1)}, (globalThis.__dshTavernT?.("playControls.5a26bf7a") ?? "重新检查存档迁移")) :
-                h("button", {type:"button",className:"dsh-tavern-btn",disabled:busy || props.busy,onClick:migrate}, busy ? (globalThis.__dshTavernT?.("playControls.ce96a0d2") ?? "迁移中…") : state.phase === "failed" ? (globalThis.__dshTavernT?.("playControls.eb94d348") ?? "重试迁移") : (globalThis.__dshTavernT?.("playControls.a4dc7e35") ?? "迁移存档")),
+                state?.phase === "failed" && !state.sessions?.ready ? h("button", {type:"button",className: "dsh-tavern-btn tui-btn",onClick:() => downloadSessionDiagnostics({}, props.sessionId).catch(err => setError((globalThis.__dshTavernT ? globalThis.__dshTavernT("playControls.4641fdba", { p0: String(err.message || err) }) : ("导出诊断文件失败：" + String(err.message || err)))))}, (globalThis.__dshTavernT?.("playControls.0c0b3afa") ?? "导出诊断文件")) : null,
+                !state ? h("button", {className: "dsh-tavern-btn tui-btn",onClick:()=>setRefresh(value=>value+1)}, (globalThis.__dshTavernT?.("playControls.5a26bf7a") ?? "重新检查存档迁移")) :
+                h("button", {type:"button",className: "dsh-tavern-btn tui-btn",disabled:busy || props.busy,onClick:migrate}, busy ? (globalThis.__dshTavernT?.("playControls.ce96a0d2") ?? "迁移中…") : state.phase === "failed" ? (globalThis.__dshTavernT?.("playControls.eb94d348") ?? "重试迁移") : (globalThis.__dshTavernT?.("playControls.a4dc7e35") ?? "迁移存档")),
                 !busy && props.busy ? h("div", {className:"dsh-tavern-status-empty"}, (globalThis.__dshTavernT?.("playControls.5ac2d8d2") ?? "请等待本轮游玩和后台结算完成后再迁移。")) : null
             );
         }
@@ -496,7 +496,7 @@
 				h("div", { className: "dsh-tavern-status-head" }, h("div", { className: "dsh-tavern-status-title" }, (globalThis.__dshTavernT?.("playControls.f90aa1fc") ?? "状态栏"))),
 				h("div", { className: "dsh-tavern-status-body" },
 					h("div", { className: "dsh-tavern-status-empty" }, missingCard ? (globalThis.__dshTavernT?.("playControls.53ee2473") ?? "人物卡已删除，酒馆状态不可用；已有对话仍可查看。") : (loadState === "retrying" ? (globalThis.__dshTavernT?.("playControls.999dd6a4") ?? "正在重新连接酒馆状态…") : (readFailed ? playerErrorText(liveState.error, { fallback: (globalThis.__dshTavernT?.("playControls.1390e305") ?? "酒馆状态读取失败，已停止自动重试。") }) : (error || (loadState === "loading" ? (globalThis.__dshTavernT?.("playControls.634abc5f") ?? "正在加载酒馆状态…") : (globalThis.__dshTavernT?.("playControls.80db3141") ?? "选择人物卡后，这里会显示持续状态。")))))),
-					readFailed ? h("button", { type: "button", className: "dsh-tavern-btn", onClick: function () { liveTavernView.invalidate(props.sessionId); } }, (globalThis.__dshTavernT?.("common.5982c44c") ?? "重新加载")) : null
+					readFailed ? h("button", { type: "button", className: "dsh-tavern-btn tui-btn", onClick: function () { liveTavernView.invalidate(props.sessionId); } }, (globalThis.__dshTavernT?.("common.5982c44c") ?? "重新加载")) : null
 				)
 			);
 			if (view.mode === "card") return h("aside", { className: "dsh-tavern-status dsh-tavern-status-dashboard" },
@@ -549,8 +549,8 @@
 				React.createElement("div", { className: "dsh-tavern-card-app-head" },
 					React.createElement("div", { className: "dsh-tavern-status-label" }, (globalThis.__dshTavernT?.("playControls.91578541") ?? "人物卡应用")),
 					React.createElement("div", { className: "dsh-tavern-card-app-actions" },
-						presence.attached ? React.createElement("button", { type: "button", className: "dsh-tavern-btn", title: (globalThis.__dshTavernT?.("playControls.d45bb539") ?? "刷新手机界面"), onClick: function () { if (controllerRef.current) controllerRef.current.trigger((globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新")); } }, (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新")) : null,
-						React.createElement("button", { type: "button", className: "dsh-tavern-btn", disabled: !presence.attached, onClick: function () { if (controllerRef.current) controllerRef.current.toggle(); } }, presence.attached ? (presence.expanded ? (globalThis.__dshTavernT?.("playControls.5b21c738") ?? "收起手机") : (globalThis.__dshTavernT?.("playControls.7e7ba034") ?? "打开手机")) : (globalThis.__dshTavernT?.("common.17623805") ?? "恢复中…"))
+						presence.attached ? React.createElement("button", { type: "button", className: "dsh-tavern-btn tui-btn", title: (globalThis.__dshTavernT?.("playControls.d45bb539") ?? "刷新手机界面"), onClick: function () { if (controllerRef.current) controllerRef.current.trigger((globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新")); } }, (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新")) : null,
+						React.createElement("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: !presence.attached, onClick: function () { if (controllerRef.current) controllerRef.current.toggle(); } }, presence.attached ? (presence.expanded ? (globalThis.__dshTavernT?.("playControls.5b21c738") ?? "收起手机") : (globalThis.__dshTavernT?.("playControls.7e7ba034") ?? "打开手机")) : (globalThis.__dshTavernT?.("common.17623805") ?? "恢复中…"))
 					)
 				),
 				presence.recovering ? React.createElement("div", { className: "dsh-tavern-card-app-recovering", role: "status" }, (globalThis.__dshTavernT?.("playControls.4a778822") ?? "正在恢复人物卡应用…")) : null,
@@ -1265,7 +1265,7 @@
             return h("section", { className: "dsh-tavern-status-section" },
                 h("div", { className: "dsh-tavern-status-label" }, (globalThis.__dshTavernT?.("common.7ed4de49") ?? "插件任务")),
                 tasks.running ? h("div", { className: "dsh-tavern-status-empty", role: "status" }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("playControls.fee335a9", { p0: tasks.running.title, p1: tasks.running.plugin }) : ("正在运行：" + tasks.running.title + "（插件 " + tasks.running.plugin + "）"))) : null,
-                h("div", { className: "dsh-tavern-plugin-tasks" }, tasks.manual.map(task => h("button", { key: task.key, type: "button", className: "dsh-tavern-btn",
+                h("div", { className: "dsh-tavern-plugin-tasks" }, tasks.manual.map(task => h("button", { key: task.key, type: "button", className: "dsh-tavern-btn tui-btn",
                     title: task.description || (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.0e3f7d35", { p0: task.plugin }) : ("插件 " + task.plugin)), disabled: props.busy || running || Boolean(starting), onClick: () => void run(task) }, starting === task.key ? (globalThis.__dshTavernT?.("playControls.9374250c") ?? "启动中…") : task.title))),
                 error ? h("div", { className: "dsh-card-error", role: "alert" }, error) : null);
         }

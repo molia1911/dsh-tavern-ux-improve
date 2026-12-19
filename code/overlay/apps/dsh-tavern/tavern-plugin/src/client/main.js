@@ -681,16 +681,16 @@ window.__ModuleLoader__.load({
 							MOBILE_IMPORT_SORTS.map(function (option) { return h("option", { key: option.id, value: option.id }, option.label); }))),
 					selecting ? h("div", { className: "dsh-tavern-mobile-import-selection" },
 						h("span", { className: "dsh-tavern-mobile-import-selection-copy" }, selected.size ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("main.3b19a9ae", { p0: selected.size }) : ("已选 " + selected.size + " 个（可跨筛选累计）")) : (globalThis.__dshTavernT?.("main.1c99e64a") ?? "点条目勾选，可跨筛选累计")),
-						h("button", { className: "dsh-tavern-btn", disabled: busy || !files.length, onClick: selectAllVisible }, everyVisibleSelected ? (globalThis.__dshTavernT?.("common.78fe5b03") ?? "取消全选") : (globalThis.__dshTavernT ? globalThis.__dshTavernT("main.8a4ef8c6", { p0: files.length }) : ("全选 " + files.length + " 项"))),
-						h("button", { className: "dsh-tavern-btn", disabled: busy || !selected.size, onClick: function () { setSelected(new Set()); } }, (globalThis.__dshTavernT?.("main.a6d3de0e") ?? "清空选择")),
-						h("button", { className: "dsh-tavern-btn primary dsh-tavern-mobile-import-selection-primary", disabled: busy || !selectedFiles.length, onClick: function () { importQueue(selectedFiles); } }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("main.e49bcd35", { p0: selectedFiles.length }) : ("导入选中 " + selectedFiles.length + " 个")))
+						h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy || !files.length, onClick: selectAllVisible }, everyVisibleSelected ? (globalThis.__dshTavernT?.("common.78fe5b03") ?? "取消全选") : (globalThis.__dshTavernT ? globalThis.__dshTavernT("main.8a4ef8c6", { p0: files.length }) : ("全选 " + files.length + " 项"))),
+						h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy || !selected.size, onClick: function () { setSelected(new Set()); } }, (globalThis.__dshTavernT?.("main.a6d3de0e") ?? "清空选择")),
+						h("button", { className: "dsh-tavern-btn primary dsh-tavern-mobile-import-selection-primary tui-btn tui-btn--primary", disabled: busy || !selectedFiles.length, onClick: function () { importQueue(selectedFiles); } }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("main.e49bcd35", { p0: selectedFiles.length }) : ("导入选中 " + selectedFiles.length + " 个")))
 					) : null,
 					h("div", { className: "dsh-tavern-mobile-import-list" }, files.length ? files.map(rowOf) : emptyState()),
 					h("div", { className: "dsh-tavern-library-head-actions dsh-tavern-mobile-import-actions" },
-						h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: load }, (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新")),
-						h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: function () { close(); if (props.inputRef.current) props.inputRef.current.click(); } }, (globalThis.__dshTavernT?.("main.ca2de87f") ?? "使用系统文件选择器")),
-						h("button", { className: "dsh-tavern-btn", disabled: busy || !allFiles.length, onClick: function () { setSelecting(!selecting); } }, selecting ? (globalThis.__dshTavernT?.("common.c194fdd6") ?? "退出多选") : (globalThis.__dshTavernT?.("common.83c68005") ?? "多选")),
-						h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: close }, (globalThis.__dshTavernT?.("common.6c14bd7f") ?? "关闭")))
+						h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: load }, (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新")),
+						h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: function () { close(); if (props.inputRef.current) props.inputRef.current.click(); } }, (globalThis.__dshTavernT?.("main.ca2de87f") ?? "使用系统文件选择器")),
+						h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy || !allFiles.length, onClick: function () { setSelecting(!selecting); } }, selecting ? (globalThis.__dshTavernT?.("common.c194fdd6") ?? "退出多选") : (globalThis.__dshTavernT?.("common.83c68005") ?? "多选")),
+						h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: close }, (globalThis.__dshTavernT?.("common.6c14bd7f") ?? "关闭")))
 				))) : null
 			);
 		}
@@ -2341,7 +2341,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 						return React.createElement("div", { className: "dsh-tavern-wb-missing" },
 							React.createElement("b", null, "页面加载失败"),
 							React.createElement("span", null, String(this.state.error && this.state.error.message || this.state.error || "")),
-							React.createElement("button", { type: "button", className: "dsh-tavern-btn", onClick: () => this.setState({ error: null }) }, "重试"));
+							React.createElement("button", { type: "button", className: "dsh-tavern-btn tui-btn", onClick: () => this.setState({ error: null }) }, "重试"));
 					}
 					return this.props.children;
 				}

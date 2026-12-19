@@ -55,7 +55,7 @@ function StoryGraphStatusSection(props) {
                 ),
                 typeof props.openStoryGraph === "function" ? h("button", {
                     type: "button",
-                    className: "dsh-tavern-btn",
+                    className: "dsh-tavern-btn tui-btn",
                     onClick: props.openStoryGraph
                 }, (globalThis.__dshTavernT?.("common.94a81bdc") ?? "打开剧情图面板 ↗")) : null
             ),

@@ -1447,7 +1447,7 @@ function createTavernStoryTranscriptFeature(deps) {
 		if (state.status === 'error') {
 			error = h('div', { className: 'dsh-tavern-story-transcript-row dsh-tavern-story-error', role: 'alert', 'data-story-transcript': 'story' },
 				h('span', null, (globalThis.__dshTavernT?.("storyTranscriptList.cb128ee2") ?? "故事历史读取失败")),
-				props.store ? h('button', { type: 'button', className: 'dsh-tavern-btn', onClick: function () {
+				props.store ? h('button', { type: 'button', className: 'dsh-tavern-btn tui-btn', onClick: function () {
 					void props.store.read(props.sessionId, { historyFrom: props.historyFrom, force: true })
 				} }, (globalThis.__dshTavernT?.("common.e2d53a6d") ?? "重试")) : null)
 		}
@@ -1456,7 +1456,7 @@ function createTavernStoryTranscriptFeature(deps) {
 		}
 		if (!transcript && state.status === 'error') return error
 		const older = transcript && transcript.from > 0 ? h('div', { className: 'dsh-tavern-story-transcript-row dsh-tavern-story-older' },
-			h('button', { type: 'button', className: 'dsh-tavern-btn', disabled: state.status === 'refreshing', onClick: props.loadOlder },
+			h('button', { type: 'button', className: 'dsh-tavern-btn tui-btn', disabled: state.status === 'refreshing', onClick: props.loadOlder },
 				state.status === 'refreshing' ? (globalThis.__dshTavernT?.("storyTranscriptList.2358991e") ?? "正在加载更早…") : (globalThis.__dshTavernT?.("storyTranscriptList.b6cea080") ?? "加载更早"))) : null
 		return h(React.Fragment, null, error, older,
 			h(TavernStoryTranscriptList, { transcript: transcript, partial: props.partial, running: props.running,

@@ -29,7 +29,7 @@ function CardScriptSource({ sessionId, script }) {
     if (!result) return h("p", { role: "status", className: "fork-bubble-hint" }, (globalThis.__dshTavernT?.("cardScripts.4ef769bb") ?? "正在读取代码…"));
     if (result.error) return h("div", { className: "fork-scripts-source-error" },
         h("p", { role: "alert", className: "fork-bubble-note is-error" }, result.error),
-        h("button", { type: "button", className: "dsh-tavern-btn", onClick: () => { setResult(null); setRetry(value => value + 1); } }, (globalThis.__dshTavernT?.("common.e2d53a6d") ?? "重试")));
+        h("button", { type: "button", className: "dsh-tavern-btn tui-btn", onClick: () => { setResult(null); setRetry(value => value + 1); } }, (globalThis.__dshTavernT?.("common.e2d53a6d") ?? "重试")));
     return h(TavernScriptCode, { label: (script.name || (globalThis.__dshTavernT?.("cardScripts.2a05a0f5") ?? "未命名脚本")) + (globalThis.__dshTavernT?.("cardScripts.0e6219f9") ?? " 代码"), content: result.content });
 }
 

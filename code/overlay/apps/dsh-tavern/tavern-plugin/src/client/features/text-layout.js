@@ -285,7 +285,7 @@ function createTavernTextLayoutFeature() {
                 h("strong", null, (globalThis.__dshTavernT?.("textLayout.29378cde") ?? "正文排版")),
                 h("button", {
                     type: "button",
-                    className: "dsh-tavern-btn",
+                    className: "dsh-tavern-btn tui-btn",
                     disabled: resetDisabled,
                     onClick: function () {
                         update({

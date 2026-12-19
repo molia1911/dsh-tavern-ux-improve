@@ -189,7 +189,7 @@
 
 				const input = document.createElement("input");
 				input.type = "text";
-				input.className = "dsh-tavern-prompt-input";
+				input.className = "dsh-tavern-prompt-input tui-input";
 				input.autocomplete = "off";
 				input.spellcheck = false;
 				input.value = opts.initialValue === undefined || opts.initialValue === null ? "" : String(opts.initialValue);
@@ -208,11 +208,11 @@
 				actions.className = "dsh-tavern-prompt-actions";
 				const cancelButton = document.createElement("button");
 				cancelButton.type = "button";
-				cancelButton.className = "dsh-tavern-btn";
+				cancelButton.className = "dsh-tavern-btn tui-btn";
 				cancelButton.textContent = (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消");
 				const confirmButton = document.createElement("button");
 				confirmButton.type = "button";
-				confirmButton.className = "dsh-tavern-btn";
+				confirmButton.className = "dsh-tavern-btn primary tui-btn tui-btn--primary";
 				const confirmLabel = String(opts.confirmLabel || (globalThis.__dshTavernT?.("common.b56d9ac6") ?? "确认"));
 				confirmButton.textContent = confirmLabel;
 				actions.append(cancelButton, confirmButton);
