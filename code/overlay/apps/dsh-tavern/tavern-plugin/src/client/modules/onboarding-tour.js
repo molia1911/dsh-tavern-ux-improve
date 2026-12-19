@@ -169,43 +169,43 @@ var activeOnboarding = null;
     ".dsh-ob-layer.is-centered .dsh-ob-mask{background:rgba(38,23,20,.56)}",
     ".dsh-ob-hole{position:fixed;border-radius:12px;border:2px solid #fff4d6;",
     "box-shadow:0 0 0 3px rgba(255,244,214,.72),0 0 0 8px rgba(43,24,20,.28),0 0 0 9999px rgba(38,23,20,.62);pointer-events:none;display:none}",
-    ".dsh-ob-pop{--dsw-alias-label-primary:#2b1e1c;--dsw-alias-label-secondary:#6a5854;--dsw-alias-label-tertiary:#9a8883;--dsw-alias-border-l2:#e3d6d3;--dsw-alias-bg-base:#fffaf6;color-scheme:light;position:fixed;width:330px;max-width:calc(100vw - 24px);background:#fffaf6;",
-    "color:#2b1e1c;border:1px solid #e3d6d3;",
-    "border-radius:14px;box-shadow:0 18px 48px rgba(54,32,28,.22);padding:16px 16px 13px;display:none;pointer-events:auto;",
-    "font:13px/1.6 var(--dsh-tavern-font-sans,\"PingFang SC\",\"Microsoft YaHei\",\"Segoe UI\",system-ui,sans-serif)}",
-    ".dsh-ob-kicker{font-size:11px;font-weight:700;letter-spacing:.4px;color:#82564f;margin-bottom:5px}",
-    ".dsh-ob-title{margin:0 0 6px;font-size:14.5px;font-weight:700;color:#2b1e1c}",
-    ".dsh-ob-body{margin:0 0 14px;color:#6a5854;font-size:12.5px}",
+    ".dsh-ob-pop{position:fixed;width:330px;max-width:calc(100vw - 24px);background:var(--tui-color-elevated,var(--dsw-alias-bg-layer-1,#fffaf6));",
+    "color:var(--tui-color-ink,#2b1e1c);border:1px solid var(--tui-color-border,#e3d6d3);",
+    "border-radius:14px;box-shadow:var(--tui-shadow-lg,0 18px 48px rgba(54,32,28,.22));padding:16px 16px 13px;display:none;pointer-events:auto;",
+    "font:13px/1.6 var(--tui-font-sans,var(--dsh-tavern-font-sans,\"PingFang SC\",\"Microsoft YaHei\",\"Segoe UI\",system-ui,sans-serif))}",
+    ".dsh-ob-kicker{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--tui-color-accent,#82564f);margin-bottom:5px}",
+    ".dsh-ob-title{margin:0 0 6px;font-size:14.5px;font-weight:700;color:var(--tui-color-ink,#2b1e1c)}",
+    ".dsh-ob-body{margin:0 0 14px;color:var(--tui-color-ink-2,#6a5854);font-size:12.5px}",
     ".dsh-ob-foot{display:flex;align-items:center;gap:8px}",
     ".dsh-ob-dots{display:flex;gap:5px;margin-right:auto}",
-    ".dsh-ob-dots i{width:6px;height:6px;border-radius:50%;background:var(--dsh-tavern-line-strong,#d2bfba)}",
-    ".dsh-ob-dots i.cur{background:var(--dsh-tavern-accent,#82564f);width:16px;border-radius:99px}",
+    ".dsh-ob-dots i{width:6px;height:6px;border-radius:50%;background:var(--tui-color-border-strong,#d2bfba)}",
+    ".dsh-ob-dots i.cur{background:var(--tui-color-accent,#82564f);width:16px;border-radius:99px}",
     ".dsh-ob-btn{border-radius:9px;min-height:36px;padding:7px 14px;font-size:12.5px;cursor:pointer;border:1px solid transparent}",
-    ".dsh-ob-skip{background:none;border:0;color:var(--dsw-alias-label-tertiary,var(--dsh-tavern-text-tertiary,#9a8883));padding:7px 6px}",
-    ".dsh-ob-prev{background:var(--dsw-alias-bg-base,var(--dsh-tavern-surface,#fff));border-color:var(--dsw-alias-border-l2,var(--dsh-tavern-line-strong,#d2bfba));color:inherit}",
-    ".dsh-ob-next{background:var(--dsh-tavern-accent,#82564f);border-color:var(--dsh-tavern-accent,#82564f);color:#fff;font-weight:600}",
-    ".dsh-ob-next:hover{background:var(--dsh-tavern-accent-press,#6f4741)}",
+    ".dsh-ob-skip{background:none;border:0;color:var(--tui-color-ink-3,#9a8883);padding:7px 6px}",
+    ".dsh-ob-prev{background:var(--tui-color-surface,#fff);border-color:var(--tui-color-border,#e3d6d3);color:var(--tui-color-ink,#2b1e1c)}",
+    ".dsh-ob-next{background:var(--tui-color-accent,#82564f);border-color:var(--tui-color-accent,#82564f);color:var(--tui-color-on-accent,#fff);font-weight:600}",
+    ".dsh-ob-next:hover{background:var(--tui-color-accent-active,#6f4741)}",
     ".dsh-ob-hint{position:fixed;z-index:2147483590;display:flex;gap:10px;align-items:flex-start;",
-    "background:#f6e9e4;border:1px solid #ddc9c4;",
-    "border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(54,32,28,.14);pointer-events:auto;",
-    "font:12.5px/1.55 var(--dsh-tavern-font-sans,\"PingFang SC\",\"Microsoft YaHei\",\"Segoe UI\",system-ui,sans-serif);color:#2b1e1c}",
-    ".dsh-ob-hint .dsh-ob-hint-i{flex:none;width:20px;height:20px;border-radius:50%;background:#82564f;color:#fff;",
+    "background:var(--tui-color-accent-soft,#f6e9e4);border:1px solid var(--tui-color-accent-border,#ddc9c4);",
+    "border-radius:12px;padding:10px 12px;box-shadow:var(--tui-shadow-md,0 10px 30px rgba(54,32,28,.14));pointer-events:auto;",
+    "font:12.5px/1.55 var(--tui-font-sans,var(--dsh-tavern-font-sans,\"PingFang SC\",\"Microsoft YaHei\",\"Segoe UI\",system-ui,sans-serif));color:var(--tui-color-ink,#2b1e1c)}",
+    ".dsh-ob-hint .dsh-ob-hint-i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--tui-color-accent,#82564f);color:var(--tui-color-on-accent,#fff);",
     "font-size:12px;display:grid;place-items:center;margin-top:1px}",
-    ".dsh-ob-hint b{display:block;color:#6f4741;font-size:12.5px}",
-    ".dsh-ob-hint p{margin:1px 0 0;color:#6a5854;font-size:11.5px}",
+    ".dsh-ob-hint b{display:block;color:var(--tui-color-accent-active,#6f4741);font-size:12.5px}",
+    ".dsh-ob-hint p{margin:1px 0 0;color:var(--tui-color-ink-2,#6a5854);font-size:11.5px}",
     ".dsh-ob-hint .dsh-ob-hint-acts{margin-left:auto;display:flex;gap:6px;flex:none}",
-    ".dsh-ob-hint .dsh-ob-start{background:#82564f;color:#fff;border:0;border-radius:8px;padding:6px 11px;font-size:12px;min-height:30px;cursor:pointer}",
-    ".dsh-ob-hint .dsh-ob-x{background:transparent;border:0;color:#9a8883;font-size:15px;line-height:1;min-height:30px;padding:0 4px;cursor:pointer}",
+    ".dsh-ob-hint .dsh-ob-start{background:var(--tui-color-accent,#82564f);color:var(--tui-color-on-accent,#fff);border:0;border-radius:8px;padding:6px 11px;font-size:12px;min-height:30px;cursor:pointer}",
+    ".dsh-ob-hint .dsh-ob-x{background:transparent;border:0;color:var(--tui-color-ink-3,#9a8883);font-size:15px;line-height:1;min-height:30px;padding:0 4px;cursor:pointer}",
     ".dsh-ob-header-btn{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 10px;border-radius:8px;",
-    "border:1px solid var(--dsw-alias-border-l2,var(--dsh-tavern-line,#e3d6d3));background:var(--dsw-alias-bg-elevated,var(--dsh-tavern-surface,#fff));",
-    "color:var(--dsw-alias-label-secondary,var(--dsh-tavern-text-secondary,#6a5854));font-size:12px;cursor:pointer}",
-    ".dsh-ob-header-btn:hover{color:var(--dsh-tavern-accent-press,#6f4741);border-color:var(--dsh-tavern-accent-line,#ddc9c4)}",
+    "border:1px solid var(--tui-color-border,#e3d6d3);background:var(--tui-color-elevated,#fff);",
+    "color:var(--tui-color-ink-2,#6a5854);font-size:12px;cursor:pointer}",
+    ".dsh-ob-header-btn:hover{color:var(--tui-color-accent-active,#6f4741);border-color:var(--tui-color-accent-border,#ddc9c4)}",
     ".dsh-ob-replay-btn{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:3px 10px;border-radius:8px;",
-    "border:1px solid var(--dsw-alias-border-l2,var(--dsh-tavern-line,#e3d6d3));",
-    "background:var(--dsw-alias-bg-elevated,var(--dsh-tavern-surface,#fff));",
-    "color:var(--dsw-alias-label-secondary,var(--dsh-tavern-text-secondary,#6a5854));font:inherit;font-size:12px;line-height:1.2;cursor:pointer;white-space:nowrap}",
-    ".dsh-ob-replay-btn:hover,.dsh-ob-replay-btn:focus-visible{color:var(--dsh-tavern-accent-press,#6f4741);border-color:var(--dsh-tavern-accent-line,#ddc9c4);outline:none}",
-    ".dsh-ob-replay-btn:focus-visible{box-shadow:0 0 0 3px rgba(130,86,79,.18)}",
+    "border:1px solid var(--tui-color-border,#e3d6d3);",
+    "background:var(--tui-color-elevated,#fff);",
+    "color:var(--tui-color-ink-2,#6a5854);font:inherit;font-size:12px;line-height:1.2;cursor:pointer;white-space:nowrap}",
+    ".dsh-ob-replay-btn:hover,.dsh-ob-replay-btn:focus-visible{color:var(--tui-color-accent-active,#6f4741);border-color:var(--tui-color-accent-border,#ddc9c4);outline:none}",
+    ".dsh-ob-replay-btn:focus-visible{box-shadow:0 0 0 3px var(--tui-color-accent-soft,rgba(130,86,79,.18))}",
     ".dsh-ob-replay-zone{flex:none;align-self:center;min-height:30px;margin-left:2px;padding:5px 10px}",
     "@media(max-width:560px){.dsh-ob-pop{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}}",
     "@media(prefers-reduced-motion:reduce){.dsh-ob-pop,.dsh-ob-hole,.dsh-ob-hint{transition:none!important;scroll-behavior:auto!important}}"
@@ -234,6 +234,24 @@ var activeOnboarding = null;
     var cs = el.ownerDocument.defaultView && el.ownerDocument.defaultView.getComputedStyle(el);
     if (cs && (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0)) return false;
     return true;
+  }
+
+  // 宿主首启公告/设置弹窗存在时，引导遮罩不能抢焦点；只认真实可见的模态层，并排除引导自身。
+  function isBlockedByHostModal() {
+    if (typeof document === "undefined" || !document.querySelectorAll) return false;
+    var nodes = document.querySelectorAll(
+      'dialog[open], [role="dialog"][aria-modal="true"], .ap-modal, .dsh-modal, [class*="modal-mask"], [class*="modal-overlay"]'
+    );
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (node.closest && node.closest(".dsh-ob-layer")) continue;
+      if (isVisible(node)) return true;
+    }
+    return false;
+  }
+
+  function isWorkbenchReadyForTour() {
+    return isVisible(document.querySelector(SELECTORS.zonebar));
   }
 
   function activeMode(doc) {
@@ -659,9 +677,21 @@ var activeOnboarding = null;
       var forced = forcedByQuery();
       if (forced) clearForcedQuery();
 
-      function autoStart(delay) {
-        window.setTimeout(function () {
+      function autoStart(options) {
+        var settings = Object.assign({ delay: 500, interval: 500, attempts: 16 }, options || {});
+        var remaining = settings.attempts;
+        window.setTimeout(function waitForHost() {
           if (disposed || playing) return;
+          // 宿主模态未关闭或工作台尚未挂载时继续等待；超时后只保留非模态提示，绝不弹全屏遮罩。
+          if (isBlockedByHostModal() || !isWorkbenchReadyForTour()) {
+            remaining -= 1;
+            if (remaining > 0) {
+              window.setTimeout(waitForHost, settings.interval);
+            } else {
+              showHint();
+            }
+            return;
+          }
           try {
             startTour(activeMode(document));
           } catch (err) {
@@ -669,16 +699,15 @@ var activeOnboarding = null;
             playing = false;
             showHint();
           }
-        }, delay);
+        }, settings.delay);
       }
 
       if (forced) {
-        // 显式验收/支持链接：?dshGuide=1 绕过 done/skipped 与提示条，延迟等工作台挂载；
-        // 锚点晚到时 MutationObserver 会在播放中重新解析并补挖洞位置。
-        autoStart(500);
+        // 显式验收/支持链接：?dshGuide=1 绕过 done/skipped 与提示条，但仍等待宿主首启弹窗关闭。
+        autoStart({ delay: 500, attempts: 40, interval: 500 });
       } else if (!state.done && !state.skipped) {
-        // v4：未完成（含版本作废）直接播放高光；仅显示提示条会因工作台挂载位置/多实例问题被误认为功能失效。
-        autoStart(800);
+        // v4：未完成（含版本作废）直接播放高光；宿主公告/模态或工作台未就绪时降级为等待/提示。
+        autoStart({ delay: 800, attempts: 16, interval: 500 });
       } else {
         showHint();
       }

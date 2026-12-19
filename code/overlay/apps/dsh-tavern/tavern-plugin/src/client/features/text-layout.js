@@ -309,13 +309,13 @@ function createTavernTextLayoutFeature() {
                 TAVERN_TEXT_LAYOUT_LIMITS.readingFontSize[1],
                 1,
                 "px",
-                "输入酒馆阅读字号",
+                (globalThis.__dshTavernT?.("common.576ccdb1") ?? "字号"),
                 updateReadingFontSize
             ),
-            field((globalThis.__dshTavernT?.("textLayout.e017835f") ?? "行间距"), (globalThis.__dshTavernT?.("textLayout.a1f58208") ?? "倍"), lineHeight, lineHeight.toFixed(2), 1, 3, 0.05, "×", "输入行间距", function (value) { update({ lineHeight: value }); }),
-            field((globalThis.__dshTavernT?.("textLayout.a9a180f1") ?? "字间距"), "em", letterSpacing, letterSpacing.toFixed(2), -0.1, 0.3, 0.01, "em", "输入字间距", function (value) { update({ letterSpacing: value }); }),
+            field((globalThis.__dshTavernT?.("textLayout.e017835f") ?? "行间距"), (globalThis.__dshTavernT?.("textLayout.a1f58208") ?? "倍"), lineHeight, lineHeight.toFixed(2), 1, 3, 0.05, "×", (globalThis.__dshTavernT?.("textLayout.a1f58208") ?? "行间距"), function (value) { update({ lineHeight: value }); }),
+            field((globalThis.__dshTavernT?.("textLayout.a9a180f1") ?? "字间距"), "em", letterSpacing, letterSpacing.toFixed(2), -0.1, 0.3, 0.01, "em", (globalThis.__dshTavernT?.("textLayout.a9a180f1") ?? "字间距"), function (value) { update({ letterSpacing: value }); }),
             toggle((globalThis.__dshTavernT?.("textLayout.2766e2fb") ?? "自动分段"), (globalThis.__dshTavernT?.("textLayout.19205ba7") ?? "正文生成完成后，按句子重新分段；代码块、列表和台词行原样保留。只改显示，不改存档。"), current.paragraphs, function (value) { update({ paragraphs: value }); }),
-            field((globalThis.__dshTavernT?.("textLayout.0b0ba213") ?? "每段"), (globalThis.__dshTavernT?.("textLayout.27df1ce6") ?? "句"), current.sentences, String(current.sentences), TAVERN_PROSE_SENTENCE_RANGE[0], TAVERN_PROSE_SENTENCE_RANGE[1], 1, (globalThis.__dshTavernT?.("textLayout.27df1ce6") ?? "句"), "每段句数", function (value) { update({ sentences: value }); }, { editable: false, live: false }),
+            field((globalThis.__dshTavernT?.("textLayout.0b0ba213") ?? "每段"), (globalThis.__dshTavernT?.("textLayout.27df1ce6") ?? "句"), current.sentences, String(current.sentences), TAVERN_PROSE_SENTENCE_RANGE[0], TAVERN_PROSE_SENTENCE_RANGE[1], 1, (globalThis.__dshTavernT?.("textLayout.27df1ce6") ?? "句"), (globalThis.__dshTavernT?.("textLayout.0b0ba213") ?? "每段"), function (value) { update({ sentences: value }); }, { editable: false, live: false }),
             toggle((globalThis.__dshTavernT?.("textLayout.d57fde53") ?? "段首缩进"), (globalThis.__dshTavernT?.("textLayout.23b722c0") ?? "正文每一段缩进两个字，像纸书排版。"), current.indent, function (value) { update({ indent: value }); }),
             h("p", {
                 className: "dsh-tavern-text-layout-preview",

@@ -1,0 +1,22 @@
+# 发布包换行策略：覆盖层文本必须在 ZIP、clone 与 Windows 工作区中保持一致，
+# 避免 Git autocrlf 把同一批文件转换成不同字节后触发 SHA256 校验失败。
+overlay/** text eol=lf
+
+# Windows 启动脚本保留 CRLF，降低 cmd.exe 标签/跳转与旧版 PowerShell 的兼容风险。
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制资源不做换行转换。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.zip binary
+*.gz binary

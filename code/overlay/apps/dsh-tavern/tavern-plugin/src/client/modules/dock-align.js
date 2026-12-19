@@ -69,16 +69,21 @@
     if (!window.ResizeObserver || !window.requestAnimationFrame) return undefined;
 
     var raf = 0;
+    var lastScanAt = 0;
+    var SCAN_THROTTLE_MS = 150;
     var aligned = new Set();
+    var lastInsets = new WeakMap();
     var resizeObserver = new ResizeObserver(function () { schedule(); });
     var mutationObserver = new MutationObserver(function () { schedule(); });
 
     function schedule() {
       if (raf) return;
-      raf = window.requestAnimationFrame(function () {
+      var wait = Math.max(0, SCAN_THROTTLE_MS - (Date.now() - lastScanAt));
+      raf = window.setTimeout(function () {
         raf = 0;
+        lastScanAt = Date.now();
         scan();
-      });
+      }, wait);
     }
 
     function reset(dock) {
@@ -86,6 +91,7 @@
       dock.removeAttribute("data-dock-align");
       dock.style.removeProperty("--dsh-dock-ml");
       dock.style.removeProperty("--dsh-dock-mr");
+      lastInsets.delete(dock);
       aligned.delete(dock);
     }
 
@@ -119,9 +125,18 @@
           continue;
         }
 
-        dock.style.setProperty("--dsh-dock-ml", ml.toFixed(1) + "px");
-        dock.style.setProperty("--dsh-dock-mr", mr.toFixed(1) + "px");
-        dock.setAttribute("data-dock-align", "on");
+        var nextMl = ml.toFixed(1) + "px";
+        var nextMr = mr.toFixed(1) + "px";
+        var previous = lastInsets.get(dock);
+        // 亚像素抖动和宿主高频 childList 不应反复写 style；差值 <=0.5px 时沿用上一次结果。
+        if (previous && Math.abs(previous.ml - ml) <= 0.5 && Math.abs(previous.mr - mr) <= 0.5) {
+          if (!dock.hasAttribute("data-dock-align")) dock.setAttribute("data-dock-align", "on");
+        } else {
+          dock.style.setProperty("--dsh-dock-ml", nextMl);
+          dock.style.setProperty("--dsh-dock-mr", nextMr);
+          dock.setAttribute("data-dock-align", "on");
+          lastInsets.set(dock, { ml: ml, mr: mr });
+        }
         aligned.add(dock);
         stillAligned.add(dock);
 
@@ -150,7 +165,7 @@
     var t2 = window.setTimeout(schedule, 1000);
 
     return function cleanup() {
-      if (raf) window.cancelAnimationFrame(raf);
+      if (raf) window.clearTimeout(raf);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       try { mutationObserver.disconnect(); } catch (_) {}

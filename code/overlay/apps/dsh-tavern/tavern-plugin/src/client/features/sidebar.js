@@ -467,6 +467,22 @@
 				window.addEventListener("keydown", onKey, true);
 				return function () { window.removeEventListener("keydown", onKey, true); };
 			}, [historyManagerOpen, managerRenaming]);
+			// 选卡/开局准备模态同样提供全局 Esc；嵌套菜单、输入框草稿或确认层先自行消费事件。
+			React.useEffect(function () {
+				if (historyManagerOpen || cardUpdate.open || debugTargetPicker) return undefined;
+				if (!picking && !openingPicker) return undefined;
+				function onKey(event) {
+					if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || busy) return;
+					if (overlayEscape(event)) return;
+					const overlay = document.querySelector(".dsh-tavern-picker-overlay");
+					if (!overlay || overlay.querySelector("[role='alertdialog'], .ap-confirm, .dsh-tavern-confirm")) return;
+					event.preventDefault();
+					event.stopPropagation();
+					closePicker();
+				}
+				window.addEventListener("keydown", onKey, true);
+				return function () { window.removeEventListener("keydown", onKey, true); };
+			}, [picking, openingPicker, historyManagerOpen, cardUpdate.open, debugTargetPicker, busy]);
 			// 缺少楼号或末轮角色标记的旧预览分批刷新。
 			const previewBackfillMounted = React.useRef(true);
 			function hasCurrentHistoryPreview(preview) {

@@ -12,6 +12,7 @@ body,
   --tui-color-canvas: var(--fork-surface-2, var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base)));
   --tui-color-bg: var(--fork-surface, var(--dsh-tavern-accent-cream, var(--dsw-alias-bg-base)));
   --tui-color-surface: var(--dsw-alias-bg-layer-1, var(--tui-color-bg));
+  --tui-color-elevated: var(--tui-color-control-bg-solid);
   --tui-color-surface-muted: color-mix(in srgb, var(--tui-color-surface) 55%, transparent);
   --tui-color-control-bg: color-mix(in srgb, var(--dsw-alias-bg-layer-2, var(--tui-color-canvas, var(--tui-color-bg))) 55%, transparent);
   --tui-color-control-bg-solid: var(--dsw-specific-input-major, var(--tui-color-surface));
@@ -120,6 +121,16 @@ body,
   --tui-shadow-md: 0 8px 24px color-mix(in srgb, var(--tui-color-shadow) 18%, transparent);
   --tui-shadow-lg: 0 18px 54px color-mix(in srgb, var(--tui-color-shadow) 34%, transparent);
   --tui-overlay-bg: color-mix(in srgb, var(--tui-color-shadow) 48%, transparent);
+}
+
+/* 浅色主题下宿主暖陶土强调色作为文字/白字按钮底色时均不足 4.5:1。
+   只在我方 shell 内派生加深，不改写宿主 --dsw/--dsh 变量；深色主题沿用宿主亮色。 */
+body:not([data-ds-dark-theme]).dsh-tavern-shell-active {
+  --tui-color-accent: color-mix(in srgb, var(--fork-accent, var(--dsh-tavern-accent, var(--dsw-alias-brand-primary))) 68%, #1c1915);
+  --tui-color-accent-active: color-mix(in srgb, var(--fork-accent, var(--dsh-tavern-accent, var(--dsw-alias-brand-primary))) 58%, #1c1915);
+  --tui-color-accent-text: var(--tui-color-accent);
+  --tui-color-accent-solid: var(--tui-color-accent);
+  --tui-color-danger: #b43c38;
 }
 
 @media (max-width: 1023px), (pointer: coarse) {

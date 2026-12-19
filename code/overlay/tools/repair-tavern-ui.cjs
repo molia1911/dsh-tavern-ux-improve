@@ -65,12 +65,28 @@ if (cssChanged) {
 }
 
 const client = fs.existsSync(CLIENT) ? fs.readFileSync(CLIENT, 'utf8') : '';
-const clientOk = client.includes('dsh-tavern-wb-zonebar')
+const clientMarkersOk = client.includes('dsh-tavern-wb-zonebar')
   && client.includes('--tavern-side-panel-bg')
   && client.includes('fork-status-resource-bar')
   && client.includes('--tui-color-accent')
   && client.includes('tui-page');
-if (cssChanged || !clientOk) {
+
+let needClientBuild = cssChanged || !clientMarkersOk;
+
+// 固定标记只能证明某次旧构建存在，不能证明 JS 源文件没有新改动。
+// CSS 未变化但 onboarding/feature 等 JS 已改时，使用构建器自带的 --check 兜底，避免假阴性。
+if (!needClientBuild) {
+  const check = spawnSync(process.execPath, [path.join('bin', 'build-tavern-client.mjs'), '--check'], {
+    cwd: APP,
+    stdio: 'inherit',
+  });
+  if (check.status !== 0) {
+    log('client.js 与当前源码不一致，准备重建。');
+    needClientBuild = true;
+  }
+}
+
+if (needClientBuild) {
   log('正在重建 client.js…');
   const result = spawnSync(process.execPath, [path.join('bin', 'build-tavern-client.mjs')], { cwd: APP, stdio: 'inherit' });
   if (result.status !== 0) {

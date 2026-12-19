@@ -491,19 +491,19 @@ function createConversationSettingsModule({
         if (!playable) return page(h(EmptyState, { guideKey: "conversation-settings-unavailable", text: "当前是卡片工作台，没有可用的游玩上下文。左侧切换到游玩模式并进入一局对话后，这里会显示本局设置。" }));
         const scopeKey = owner + (reloadKey ? ":r" + reloadKey : "");
         const template = h(packUi.Popover, { label: (globalThis.__dshTavernT?.("conversationSettings.06d0f38d") ?? "模板"), className: "dsh-session-template",
-            trigger: ({ open, toggle }) => h(packUi.Button, { className: "dsh-session-template-trigger", "aria-haspopup": "menu", "aria-expanded": open, disabled: Boolean(templateAction), onClick: toggle },
+            trigger: ({ open, toggle }) => h(packUi.Button, { className: "dsh-session-template-trigger tui-btn", "aria-haspopup": "menu", "aria-expanded": open, disabled: Boolean(templateAction), onClick: toggle },
                 templateAction === "save" ? (globalThis.__dshTavernT?.("common.6644f061") ?? "保存中…") : templateAction === "restore" ? (globalThis.__dshTavernT?.("common.17623805") ?? "恢复中…") : (globalThis.__dshTavernT?.("conversationSettings.06d0f38d") ?? "模板"), h(packUi.Glyph, { name: "chevDown" })),
             content: close => [
                 h(packUi.MenuItem, { key: "save", onClick: () => { close(); void saveAsDefaultTemplate(); } }, (globalThis.__dshTavernT?.("conversationSettings.95389733") ?? "保存目前设置为默认模板")),
                 h(packUi.MenuItem, { key: "restore", onClick: () => { close(); void restoreDefaultTemplate(); } }, (globalThis.__dshTavernT?.("conversationSettings.ffc741d2") ?? "恢复默认模板"))] });
         return page(h(React.Fragment, null,
-            h("div", { className: "dsh-session-bar" },
+            h("div", { className: "dsh-session-bar tui-toolbar" },
                 h("span", { className: "dsh-session-scope", "data-guide": "settings-scope" }, (globalThis.__dshTavernT?.("conversationSettings.4a69040e") ?? "只影响这一局，改动自动保存"),
                     help((globalThis.__dshTavernT?.("common.4b2eeef3") ?? "本局设置"), (globalThis.__dshTavernT?.("conversationSettings.2897704a") ?? "已有对话和变量都会保留。切换预设、模型、结算或联网搜索后，下一次请求要重建缓存，耗时和费用会增加。"))),
                 h("span", { className: "ap-save-state", role: "status", "data-state": saveState }, saveState === "saving" ? (globalThis.__dshTavernT?.("common.9ca32f98") ?? "正在保存…") : saveState === "saved" ? (globalThis.__dshTavernT?.("common.cdfab96f") ?? "已保存") : ""),
                 h("button", {
                     type: "button",
-                    className: "dsh-tavern-btn dsh-tavern-context-replay",
+                    className: "dsh-tavern-btn dsh-tavern-context-replay tui-btn",
                     onClick: function () {
                         try {
                             const guides = window.__dshTavernContextGuides;

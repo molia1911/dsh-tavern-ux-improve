@@ -1354,8 +1354,10 @@
 		}
 
 		function useTavernTurnView(sessionId) {
+			const hiddenTurnSwitchOwners = ["dsh-tavern-fate-dice"];
 			const views = tavernUiExtensions.turnViews();
-			const choice = useTavernPluginViewChoice(views.filter(entry => !entry.after), "dsh-tavern-turn-view", sessionId);
+			const replacementViews = views.filter(entry => !entry.after && !hiddenTurnSwitchOwners.includes(entry.owner));
+			const choice = useTavernPluginViewChoice(replacementViews, "dsh-tavern-turn-view", sessionId);
 			return {...choice, after: views.filter(entry => entry.after && tavernPluginAllowed(entry.owner, sessionId))};
 		}
 		function TavernTurnPluginView(props) {

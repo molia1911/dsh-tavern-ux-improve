@@ -1084,10 +1084,9 @@ window.__ModuleLoader__.load({
 			{ pageId: "dsh-tavern:bubbles", label: "舞台设置", hint: "舞台布局与对话气泡", zone: "play", group: "core" },
 			{ pageId: "dsh-asset-library:library", label: "舞台素材", hint: "立绘、背景与素材包", zone: "play", group: "aux" },
 			{ pageId: "dsh-tavern:story-graph", label: "剧情图", hint: "人物关系与剧情走向", zone: "play", group: "aux" },
-			{ pageId: "dsh-tavern:virtual-skills", label: "虚拟技能", hint: "本局开放给角色的技能", zone: "play", group: "aux" },
 			{ pageId: "dsh-tavern:cards", label: "人物卡库", hint: "角色卡与详情", zone: "card", group: "core" },
 			{ pageId: "dsh-tavern:worldbooks", label: "世界书库", hint: "设定与条目", zone: "card", group: "core" },
-			{ pageId: "dsh-tavern:presets", label: "预设库", hint: "酒馆预设文件与导入导出", zone: "card", group: "core", hostPageId: "dsh-tavern:presets", defaultMeta: { section: "preset", source: "workbench" } },
+			{ pageId: "dsh-tavern:presets", label: "酒馆预设库", hint: "酒馆预设文件与导入导出", zone: "card", group: "core", hostPageId: "dsh-tavern:presets", defaultMeta: { section: "preset", source: "workbench" } },
 			{ pageId: "dsh-tavern:resources", label: "剧本库", hint: "剧本与参考素材", zone: "card", group: "core" },
 			{ pageId: "dsh-tavern:player-personas", label: "人设管理", hint: "玩家身份与人设", zone: "play", group: "aux" },
 			{ pageId: "dsh-tavern:guide-library", label: "Guide 库", hint: "设计规范与阅读", zone: "card", group: "aux" },
@@ -1720,7 +1719,8 @@ function formatTavernReasoningText(text, options = {}) {
 // @include modules/conversation-settings.js
 // @include modules/onboarding-tour.js
 // @include modules/context-guides.js
-// @include modules/workbench-coach.js
+// 旧 workbench-coach 已由 onboarding-tour + context-guides 替代；保留源文件供追溯，但不再打包。
+// modules/workbench-coach.js
 // @include ui/header-menu-portal.js
 // @include features/conversation-header.js
 // @include features/subagent-header-menu.js
@@ -2309,6 +2309,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 					const parsed = JSON.parse(raw);
 					if (!parsed || typeof parsed !== "object") return base;
 					if (parsed.lastZone && TAVERN_WORKBENCH_ZONE_ORDER.indexOf(parsed.lastZone) >= 0) base.lastZone = parsed.lastZone;
+					const seenAcrossZones = {};
 					TAVERN_WORKBENCH_ZONE_ORDER.forEach(function (zoneId) {
 						const source = parsed.zones && parsed.zones[zoneId];
 						if (!source || typeof source !== "object") return;
@@ -2316,8 +2317,9 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 						const seen = {};
 						(Array.isArray(source.tabs) ? source.tabs : []).forEach(function (item) {
 							const pageId = item && typeof item.pageId === "string" ? item.pageId : "";
-							if (!isTavernWorkbenchPageId(pageId) || seen[pageId]) return;
+							if (!isTavernWorkbenchPageId(pageId) || pageId === "dsh-tavern:virtual-skills" || seen[pageId] || seenAcrossZones[pageId]) return;
 							seen[pageId] = true;
+							seenAcrossZones[pageId] = true;
 							tabs.push({ pageId: pageId, meta: item.meta && typeof item.meta === "object" ? item.meta : null });
 						});
 						base.zones[zoneId].tabs = tabs;
@@ -2498,6 +2500,16 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 							tabs = zone.tabs.concat([{ pageId: pageId, meta: meta && typeof meta === "object" ? meta : null }]);
 						}
 						const nextZones = Object.assign({}, prev.zones);
+						Object.keys(nextZones).forEach(function (otherZoneId) {
+							if (otherZoneId === zoneId) return;
+							const other = nextZones[otherZoneId];
+							if (!other || !Array.isArray(other.tabs) || !other.tabs.some(function (tab) { return tab.pageId === pageId; })) return;
+							const remaining = other.tabs.filter(function (tab) { return tab.pageId !== pageId; });
+							nextZones[otherZoneId] = Object.assign({}, other, {
+								tabs: remaining,
+								activePageId: other.activePageId === pageId ? ((remaining[0] && remaining[0].pageId) || null) : other.activePageId
+							});
+						});
 						nextZones[zoneId] = Object.assign({}, zone, { tabs: tabs, activePageId: pageId });
 						return Object.assign({}, prev, { lastZone: zoneId, zones: nextZones });
 					});
@@ -2630,6 +2642,14 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 				React.useEffect(function () {
 					return function () { clearDockTimers(); };
 				}, []);
+				// 纯悬停展开时焦点可能还在正文输入框，dock 容器自身的 onKeyDown 收不到 Esc；
+				// 仅在非固定 peek 打开期间挂捕获监听，关闭后立即移除。
+				React.useEffect(function () {
+					if (!dockPeek || dockPinned) return undefined;
+					function onWindowKeyDown(event) { dockKeyDown(event); }
+					window.addEventListener("keydown", onWindowKeyDown, true);
+					return function () { window.removeEventListener("keydown", onWindowKeyDown, true); };
+				}, [dockPeek, dockPinned]);
 				React.useEffect(function () {
 					const raf = window.requestAnimationFrame(function () { try { window.dispatchEvent(new Event("resize")); } catch (_) {} });
 					return function () { window.cancelAnimationFrame(raf); };
@@ -2885,11 +2905,12 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 								h("b", null, def.label + " 暂不可用"),
 								h("span", null, "对应功能页尚未注册或已被停用。"));
 						}
+						const tuiMigrated = tab.pageId === "dsh-tavern:conversation-settings" || tab.pageId === "dsh-tavern:presets" || tab.pageId === "dsh-tavern:system-prompt-center";
 						pageNodes.push(h("div", {
 							key: key,
 							hidden: !isActive,
 							ref: function (node) { const map = pageRefs.current; if (node) map.set(key, node); else map.delete(key); },
-							className: "dsh-tavern-wb-page",
+							className: "dsh-tavern-wb-page" + (tuiMigrated ? " tui-page tui-page--embedded" : ""),
 							"data-wb-zone": zoneId,
 							"data-wb-page": tab.pageId,
 							role: "tabpanel",
@@ -2910,6 +2931,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 						type: "button",
 						className: "dsh-tavern-wb-iconbtn dsh-tavern-wb-pin" + (dockPinned ? " is-on" : ""),
 						"aria-pressed": dockPinned ? "true" : "false",
+						"aria-label": dockPinned ? "取消固定页签栏" : "固定页签栏",
 						title: dockPinned ? "自动隐藏页签栏" : "固定页签栏",
 						onClick: function (event) { event.stopPropagation(); toggleDockPin(); }
 					}, h("svg", { viewBox: "0 0 24 24", width: "15", height: "15", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },

@@ -45,6 +45,24 @@ function Get-Sha256([string]$Path) {
     }
 }
 
+function Get-OverlayFingerprint([string]$Path) {
+    # 与发布脚本保持同一口径：文本按 UTF-8 去 BOM、CRLF/CR 归一为 LF 后哈希；二进制仍按原始字节。
+    $textExtensions = @('.js', '.mjs', '.cjs', '.json', '.css', '.md', '.txt', '.html', '.svg')
+    $extension = [IO.Path]::GetExtension($Path)
+    if ($extension) { $extension = $extension.ToLowerInvariant() }
+    if ($textExtensions -notcontains $extension) { return Get-Sha256 $Path }
+
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $text = [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8)
+        $text = $text -replace "`r`n?", "`n"
+        $bytes = [Text.UTF8Encoding]::new($false).GetBytes($text)
+        return ([BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-', '')).ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+    }
+}
+
 function Test-InstallRoot([string]$Path) {
     if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
     try { $full = [IO.Path]::GetFullPath($Path) } catch { return $false }
@@ -112,6 +130,14 @@ function Resolve-InstallRoot {
     Add-Candidate $env:DSH_TAVERN_HOME
     Add-Candidate (Read-ConfiguredRoot)
 
+    # 显式参数、环境变量或已保存配置中只要已有有效根目录，就不再扫描磁盘。
+    # 否则在缺少 C/D/E/F 中某个盘符的机器上，Join-Path 可能在候选目录校验前直接终止。
+    if ($candidates.Count -gt 0) {
+        $resolvedRoot = [IO.Path]::GetFullPath($candidates[0]).TrimEnd('\')
+        Save-Config $resolvedRoot
+        return $resolvedRoot
+    }
+
     $cursor = $PackageRoot
     for ($i = 0; $i -lt 6 -and $cursor; $i++) {
         Add-Candidate $cursor
@@ -124,8 +150,9 @@ function Resolve-InstallRoot {
         Add-Candidate (Join-Path $env:USERPROFILE "Desktop\$name")
         Add-Candidate (Join-Path $env:USERPROFILE "Downloads\$name")
         Add-Candidate (Join-Path $env:USERPROFILE "Documents\$name")
-        foreach ($drive in @('C:', 'D:', 'E:', 'F:')) {
-            Add-Candidate (Join-Path "$drive\" $name)
+        # 只枚举系统当前实际存在的逻辑盘，并用 Path.Combine 拼路径，避免不存在的盘符触发终止错误。
+        foreach ($drive in [IO.Directory]::GetLogicalDrives()) {
+            Add-Candidate ([IO.Path]::Combine($drive, $name))
         }
     }
 
@@ -172,19 +199,40 @@ function Get-TargetFile([string]$Root, [string]$RelativePath) {
     return $full
 }
 
-function Get-RuntimeThemeDirectory([string]$Root) {
-    $relative = 'runtime/node_modules/@deepseek-ai/dsh-client-ui-theme'
-    $directory = Join-Path $Root ($relative.Replace('/', '\'))
-    $packageFile = Join-Path $directory 'package.json'
-    $clientFile = Join-Path $directory 'lib\client.js'
+function Test-ThemeDirectory([string]$Directory) {
+    if (-not $Directory) { return $false }
+    $packageFile = Join-Path $Directory 'package.json'
+    $clientFile = Join-Path $Directory 'lib\client.js'
+    if (-not ((Test-Path -LiteralPath $packageFile -PathType Leaf) -and (Test-Path -LiteralPath $clientFile -PathType Leaf))) {
+        return $false
+    }
+    try {
+        $pkg = Get-Content -Raw -LiteralPath $packageFile -Encoding UTF8 | ConvertFrom-Json
+        return $pkg.name -eq '@deepseek-ai/dsh-client-ui-theme'
+    } catch {
+        return $false
+    }
+}
 
-    if ((Test-Path -LiteralPath $packageFile -PathType Leaf) -and (Test-Path -LiteralPath $clientFile -PathType Leaf)) {
-        try {
-            $pkg = Get-Content -Raw -LiteralPath $packageFile -Encoding UTF8 | ConvertFrom-Json
-            if ($pkg.name -eq '@deepseek-ai/dsh-client-ui-theme') {
-                return $directory
-            }
-        } catch {}
+function Get-RuntimeThemeDirectory([string]$Root) {
+    # 隔离包常见于 <Root>\runtime；源码/全局 CLI 或 monorepo 安装可能把依赖提升到不同 node_modules。
+    # DSH_TAVERN_THEME_DIR 留给桌面版/自定义目录显式覆盖；不做整盘递归扫描。
+    $candidates = New-Object System.Collections.Generic.List[string]
+    if ($env:DSH_TAVERN_THEME_DIR) { $candidates.Add($env:DSH_TAVERN_THEME_DIR) | Out-Null }
+    $relativeParts = @('node_modules', '@deepseek-ai', 'dsh-client-ui-theme')
+    $relative = [IO.Path]::Combine($relativeParts[0], $relativeParts[1], $relativeParts[2])
+    $bases = @(
+        $Root,
+        (Join-Path $Root 'runtime'),
+        (Join-Path $Root 'apps\dsh-tavern'),
+        (Join-Path $Root 'apps\dsh-tavern\tavern-plugin')
+    )
+    foreach ($base in $bases) {
+        if ($base) { $candidates.Add((Join-Path $base $relative)) | Out-Null }
+    }
+
+    foreach ($directory in $candidates) {
+        if (Test-ThemeDirectory $directory) { return $directory }
     }
     return $null
 }
@@ -207,13 +255,17 @@ function Get-ManagedFiles([string]$Root, $Manifest) {
 
     $themeDirectory = Get-RuntimeThemeDirectory $Root
     if ($themeDirectory) {
-        $themeRelative = 'runtime/node_modules/@deepseek-ai/dsh-client-ui-theme/lib/client.js'
-        if (-not $seen.ContainsKey($themeRelative)) {
-            $records.Add([pscustomobject]@{
-                Path = $themeRelative
-                Kind = 'runtime-patch'
-                ExpectedSha256 = $null
-            }) | Out-Null
+        $themeClient = Join-Path $themeDirectory 'lib\client.js'
+        $rootWithSep = $Root.TrimEnd('\') + '\'
+        if ($themeClient.StartsWith($rootWithSep, [StringComparison]::OrdinalIgnoreCase)) {
+            $themeRelative = $themeClient.Substring($rootWithSep.Length).Replace('\', '/')
+            if (-not $seen.ContainsKey($themeRelative)) {
+                $records.Add([pscustomobject]@{
+                    Path = $themeRelative
+                    Kind = 'runtime-patch'
+                    ExpectedSha256 = $null
+                }) | Out-Null
+            }
         }
     }
 
@@ -318,7 +370,7 @@ function Test-OverlaySource($Manifest) {
         if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
             throw "安装包缺少文件：$($file.path)"
         }
-        if ($file.sha256 -and (Get-Sha256 $source) -ne [string]$file.sha256) {
+        if ($file.sha256 -and (Get-OverlayFingerprint $source) -ne [string]$file.sha256) {
             throw "安装包文件校验失败：$($file.path)"
         }
     }
@@ -330,7 +382,7 @@ function Test-InstalledOverlay([string]$Root, $Manifest) {
         $target = Get-TargetFile $Root $file.path
         if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
             $failed.Add("缺少 $($file.path)") | Out-Null
-        } elseif ($file.sha256 -and (Get-Sha256 $target) -ne [string]$file.sha256) {
+        } elseif ($file.sha256 -and (Get-OverlayFingerprint $target) -ne [string]$file.sha256) {
             $failed.Add("哈希不一致 $($file.path)") | Out-Null
         }
     }
