@@ -292,9 +292,9 @@
 							h(ext.render, readerContext));
 					})) : null,
 					page?.pageCount > 1 ? h("nav", { className: "dsh-tavern-script-pages", "aria-label": (globalThis.__dshTavernT?.("resourcesLibrary.4b8371fa") ?? "剧本翻页") },
-						h("button", { type: "button", className: "dsh-tavern-btn", disabled: loading || page.page <= 1, onClick: () => load(page.page - 1) }, isChapterMode ? (globalThis.__dshTavernT?.("resourcesLibrary.1393bb2a") ?? "上一章") : (globalThis.__dshTavernT?.("common.b41561d8") ?? "上一页")),
+						h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: loading || page.page <= 1, onClick: () => load(page.page - 1) }, isChapterMode ? (globalThis.__dshTavernT?.("resourcesLibrary.1393bb2a") ?? "上一章") : (globalThis.__dshTavernT?.("common.b41561d8") ?? "上一页")),
 						h("span", { role: "status" }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("resourcesLibrary.e5b803e8", { p0: page.page, p1: page.pageCount, p2: unit }) : ("第 " + page.page + " / " + page.pageCount + " " + unit))),
-						h("button", { type: "button", className: "dsh-tavern-btn", disabled: loading || page.page >= page.pageCount, onClick: () => load(page.page + 1) }, isChapterMode ? (globalThis.__dshTavernT?.("resourcesLibrary.1b061d77") ?? "下一章") : (globalThis.__dshTavernT?.("common.67a246a3") ?? "下一页")),
+						h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: loading || page.page >= page.pageCount, onClick: () => load(page.page + 1) }, isChapterMode ? (globalThis.__dshTavernT?.("resourcesLibrary.1b061d77") ?? "下一章") : (globalThis.__dshTavernT?.("common.67a246a3") ?? "下一页")),
 						h(InlineField, { kind: "number", label: (globalThis.__dshTavernT?.("resourcesLibrary.634285ae") ?? "跳转到"), controlLabel: isChapterMode ? (globalThis.__dshTavernT?.("resourcesLibrary.109c115a") ?? "章节序号") : (globalThis.__dshTavernT?.("resourcesLibrary.72355c6c") ?? "剧本页码"), unit: unit, integer: true,
 							min: 1, max: page.pageCount, value: page.page, disabled: loading, onCommit: load })) : null);
 			}
@@ -457,7 +457,7 @@
 									: h(EmptyState, { compact: true, noun: (globalThis.__dshTavernT?.("resourcesLibrary.d5db3a96") ?? "正文内容") })),
 							h("div", { className: "dsh-script-excerpt-foot" },
 								h("span", { className: "dsh-script-excerpt-meta" }, excerptMetaParts.join(" · ")),
-								h("button", { type: "button", className: "dsh-tavern-btn", onClick: props.onOpenReader }, (globalThis.__dshTavernT?.("resourcesLibrary.1ac9bf61") ?? "查看完整内容")))));
+								h("button", { type: "button", className: "dsh-tavern-btn tui-btn", onClick: props.onOpenReader }, (globalThis.__dshTavernT?.("resourcesLibrary.1ac9bf61") ?? "查看完整内容")))));
 
 				const keys = function (event) { if (event.key === "Escape" && !event.defaultPrevented && props.onBack && event.target === event.currentTarget) props.onBack(); };
 				return h("div", { className: "fork-tab-scroll dsh-wbd-detail-scroll" },

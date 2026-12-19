@@ -87,11 +87,11 @@ function PlayerPersonaTab({ sessionId, invalidateView }) {
             h("form", { className: "dsh-tavern-player-persona-form", onSubmit: event => { event.preventDefault(); if (library && !busy && dirty && draft.name.trim()) void change("save", draft); } },
                 h(InlineField, { kind: "text", label: (globalThis.__dshTavernT?.("common.1be7ae4f") ?? "名称"), live: true, trim: false, value: draft.name, maxLength: 80, disabled: busy, autoEdit: !draft.id,
                     onCommit: name => setDraft({ ...draft, name }) }),
-                h("label", null, (globalThis.__dshTavernT?.("playerPersonas.f6e67296") ?? "设定描述"), h(TextArea, { value: draft.description, maxLength: 16000, rows: 4, disabled: busy,
+                h("label", { className: "tui-field" }, (globalThis.__dshTavernT?.("playerPersonas.f6e67296") ?? "设定描述"), h(TextArea, { className: "tui-textarea", value: draft.description, maxLength: 16000, rows: 4, disabled: busy,
                     placeholder: (globalThis.__dshTavernT?.("playerPersonas.3bde75e0") ?? "例如：{{user}} 是一名旅行医师，曾在 {{char}} 的家乡行医。"), onChange: description => setDraft({ ...draft, description }) })),
                 h("div", { className: "dsh-tavern-player-persona-actions" },
-                    h("button", { type: "submit", className: "dsh-tavern-btn primary", disabled: !library || busy || !dirty || !draft.name.trim() }, (globalThis.__dshTavernT?.("playerPersonas.392c3093") ?? "保存设定")),
-                    saved ? h("button", { type: "button", className: "dsh-tavern-btn danger", disabled: busy, onClick: remove }, (globalThis.__dshTavernT?.("playerPersonas.0f96e336") ?? "删除设定")) : null)),
+                    h("button", { type: "submit", className: "dsh-tavern-btn primary tui-btn tui-btn--primary", disabled: !library || busy || !dirty || !draft.name.trim() }, (globalThis.__dshTavernT?.("playerPersonas.392c3093") ?? "保存设定")),
+                    saved ? h("button", { type: "button", className: "dsh-tavern-btn danger tui-btn tui-btn--danger", disabled: busy, onClick: remove }, (globalThis.__dshTavernT?.("playerPersonas.0f96e336") ?? "删除设定")) : null)),
             saved ? h(packUi.StageSection, { title: (globalThis.__dshTavernT?.("common.a5644f4b") ?? "全局"), foldKey: "player-personas:global" },
                 h(packUi.SwitchRow, { icon: "globe", label: (globalThis.__dshTavernT?.("common.c05aa03b") ?? "设为全局默认"), checked: library.defaultId === saved.id, disabled: busy,
                     help: (globalThis.__dshTavernT?.("playerPersonas.a81fbb8b") ?? "人物卡没有单独绑定时，对局会使用这套人设，并将人设名称填入玩家称呼。全局默认只能选一套。"),
@@ -106,11 +106,11 @@ function PlayerPersonaTab({ sessionId, invalidateView }) {
         h("header", { className: "ap-head" }, h("h2", null, (globalThis.__dshTavernT?.("common.3a7693f9") ?? "人设管理"))),
         h("div", { className: "ap-pack-toolbar" },
             h(packUi.PackSearchBox, { label: (globalThis.__dshTavernT?.("playerPersonas.3c8ef28e") ?? "搜索人设"), placeholder: (globalThis.__dshTavernT?.("playerPersonas.3c8ef28e") ?? "搜索人设"), value: query, onChange: setQuery }),
-            h("button", { type: "button", className: "dsh-tavern-btn", "data-guide": "player-persona-create", disabled: !library || busy,
+            h("button", { type: "button", className: "dsh-tavern-btn tui-btn", "data-guide": "player-persona-create", disabled: !library || busy,
                 onClick: () => edit({ name: "", description: "" }) }, (globalThis.__dshTavernT?.("playerPersonas.fc7deaff") ?? "新建玩家设定")),
             h("button", {
                 type: "button",
-                className: "dsh-tavern-btn dsh-tavern-context-replay",
+                className: "dsh-tavern-btn dsh-tavern-context-replay tui-btn",
                 disabled: !library || busy,
                 onClick: () => {
                     try {
@@ -121,7 +121,7 @@ function PlayerPersonaTab({ sessionId, invalidateView }) {
             }, "本页引导")),
         feedback,
         !library ? (!error ? h(PanelLoading, { shape: "rows", label: (globalThis.__dshTavernT?.("playerPersonas.86480780") ?? "正在读取玩家设定…") }) : null) :
-            !items.length ? h(EmptyState, { noun: (globalThis.__dshTavernT?.("playerPersonas.aa30c5ee") ?? "玩家设定"), guideKey: "player-personas", icon: h("span", { className: "dsh-tavern-empty-icon", "aria-hidden": "true" }, "☺"), text: "玩家设定记录你的名字、身份与背景，开始游玩时可绑定到不同人物卡。", action: h("button", { type: "button", className: "dsh-tavern-btn", "data-guide": "player-persona-create", disabled: !library || busy, onClick: () => edit({ name: "", description: "" }) }, (globalThis.__dshTavernT?.("playerPersonas.fc7deaff") ?? "新建玩家设定")) }) :
+            !items.length ? h(EmptyState, { noun: (globalThis.__dshTavernT?.("playerPersonas.aa30c5ee") ?? "玩家设定"), guideKey: "player-personas", icon: h("span", { className: "dsh-tavern-empty-icon", "aria-hidden": "true" }, "☺"), text: "玩家设定记录你的名字、身份与背景，开始游玩时可绑定到不同人物卡。", action: h("button", { type: "button", className: "dsh-tavern-btn tui-btn", "data-guide": "player-persona-create", disabled: !library || busy, onClick: () => edit({ name: "", description: "" }) }, (globalThis.__dshTavernT?.("playerPersonas.fc7deaff") ?? "新建玩家设定")) }) :
             !shown.length ? h(EmptyState, { query, onClear: () => setQuery("") }) :
             h("ul", { className: "ap-pack-list dsh-tavern-wblib-list", "aria-label": (globalThis.__dshTavernT?.("playerPersonas.aa30c5ee") ?? "玩家设定") }, shown.map(item => {
                 const count = bindingCounts.get(item.id) || 0;

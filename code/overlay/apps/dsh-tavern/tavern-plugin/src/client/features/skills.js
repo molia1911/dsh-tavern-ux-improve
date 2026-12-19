@@ -67,14 +67,14 @@
                 const editor = (label, value, onChange) => h("textarea", { className: "dsh-skill-editor", "aria-label": label, value, disabled: busy, spellCheck: false, onChange: e => onChange(e.target.value) });
                 return h("div", { className: "dsh-tavern-resources dsh-tavern-skills" },
                     h("div", { className: "dsh-tavern-status-head dsh-skill-toolbar" },
-                        h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: async () => { if (skillDraft && !await askConfirm((globalThis.__dshTavernT?.("common.a858e8aa") ?? "放弃未保存的修改？"))) return; setSkillDraft(null); setOpened(null); } }, (globalThis.__dshTavernT?.("common.4968e7f6") ?? "← 返回")),
+                        h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: async () => { if (skillDraft && !await askConfirm((globalThis.__dshTavernT?.("common.a858e8aa") ?? "放弃未保存的修改？"))) return; setSkillDraft(null); setOpened(null); } }, (globalThis.__dshTavernT?.("common.4968e7f6") ?? "← 返回")),
                         h("div", { className: "dsh-tavern-status-title" }, opened.skill.name),
                         h("span", { className: "dsh-tavern-spacer" }),
                         skillDraft ? h(React.Fragment, null,
-                            h("button", { className: "dsh-tavern-btn", onClick: () => setSkillPreview(!skillPreview) }, skillPreview ? (globalThis.__dshTavernT?.("skills.3a481bc7") ?? "继续编辑") : (globalThis.__dshTavernT?.("skills.de61aa8e") ?? "预览")),
-                            h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: () => setSkillDraft(null) }, (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消")),
-                            h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: () => run(async () => { await rpc("editSkill", { name: opened.skill.name, content: skillDraft.skill.content, references: skillDraft.references }, props.sessionId); setOpened(await rpc("getSkill", { name: opened.skill.name }, props.sessionId)); setSkillDraft(null); await refresh(); }) }, busy ? (globalThis.__dshTavernT?.("common.6644f061") ?? "保存中…") : (globalThis.__dshTavernT?.("common.fadf24db") ?? "保存"))
-                        ) : h("button", { className: "dsh-tavern-btn", onClick: () => { setSkillPreview(false); setSkillDraft(JSON.parse(JSON.stringify(opened))); } }, (globalThis.__dshTavernT?.("common.a7f814c0") ?? "编辑"))),
+                            h("button", { className: "dsh-tavern-btn tui-btn", onClick: () => setSkillPreview(!skillPreview) }, skillPreview ? (globalThis.__dshTavernT?.("skills.3a481bc7") ?? "继续编辑") : (globalThis.__dshTavernT?.("skills.de61aa8e") ?? "预览")),
+                            h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: () => setSkillDraft(null) }, (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消")),
+                            h("button", { className: "dsh-tavern-btn primary tui-btn tui-btn--primary", disabled: busy, onClick: () => run(async () => { await rpc("editSkill", { name: opened.skill.name, content: skillDraft.skill.content, references: skillDraft.references }, props.sessionId); setOpened(await rpc("getSkill", { name: opened.skill.name }, props.sessionId)); setSkillDraft(null); await refresh(); }) }, busy ? (globalThis.__dshTavernT?.("common.6644f061") ?? "保存中…") : (globalThis.__dshTavernT?.("common.fadf24db") ?? "保存"))
+                        ) : h("button", { className: "dsh-tavern-btn tui-btn", onClick: () => { setSkillPreview(false); setSkillDraft(JSON.parse(JSON.stringify(opened))); } }, (globalThis.__dshTavernT?.("common.a7f814c0") ?? "编辑"))),
                     error ? h("p", { role: "alert", className: "dsh-tavern-dock-error" }, error) : null,
                     h("div", { className: "dsh-tavern-resource-body dsh-tavern-skill-content" },
                         h("article", { className: "dsh-skill-document" },
@@ -90,11 +90,11 @@
 			return h("div", { className: "dsh-tavern-resources dsh-tavern-skills" },
 				h("div", { className: "dsh-tavern-status-head" }, h("div", { className: "dsh-tavern-status-title" }, (globalThis.__dshTavernT?.("common.7b0eeec8") ?? "Skill 库")),
 					h("input", { ref: importInput, type: "file", accept: ".md,.zip,text/markdown,application/zip", hidden: true, onChange: event => { const file = event.target.files && event.target.files[0]; event.target.value = ""; run(() => importSkill(file)); } }),
-					h("button", { className: "dsh-tavern-btn", "data-guide": "skill-import", disabled: busy, title: (globalThis.__dshTavernT?.("skills.8efc7d3d") ?? "导入 SKILL.md，或包含 SKILL.md 与 references/ 的文件夹压缩包"), onClick: () => importInput.current && importInput.current.click() }, (globalThis.__dshTavernT?.("skills.b44d3227") ?? "导入 Skill")),
-					h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: () => run(refresh) }, (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新")),
+					h("button", { className: "dsh-tavern-btn tui-btn", "data-guide": "skill-import", disabled: busy, title: (globalThis.__dshTavernT?.("skills.8efc7d3d") ?? "导入 SKILL.md，或包含 SKILL.md 与 references/ 的文件夹压缩包"), onClick: () => importInput.current && importInput.current.click() }, (globalThis.__dshTavernT?.("skills.b44d3227") ?? "导入 Skill")),
+					h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: () => run(refresh) }, (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新")),
 					h("button", {
 						type: "button",
-						className: "dsh-tavern-btn dsh-tavern-context-replay",
+						className: "dsh-tavern-btn dsh-tavern-context-replay tui-btn",
 						disabled: busy,
 						onClick: () => {
 							try {
@@ -149,6 +149,6 @@ h("p", { className: "dsh-tavern-question-sub", "data-guide": "skills-intro" }, (
 								noun: "Skill",
 								guideKey: "skills",
 								text: "Skill 是卡片 Agent 可按需调用的任务说明。可以导入 SKILL.md 或包含参考文件的压缩包；内置和已安装 Skill 会显示在这里。",
-								action: h("button", { type: "button", className: "dsh-tavern-btn", "data-guide": "skill-import", disabled: busy, onClick: () => importInput.current && importInput.current.click() }, "导入 Skill")
+								action: h("button", { type: "button", className: "dsh-tavern-btn tui-btn", "data-guide": "skill-import", disabled: busy, onClick: () => importInput.current && importInput.current.click() }, "导入 Skill")
 							})) : null));
 		}

@@ -2905,7 +2905,7 @@ cardLibraryFeature.register({ ctx: ctx, appendMention: appendMention });
 								h("b", null, def.label + " 暂不可用"),
 								h("span", null, "对应功能页尚未注册或已被停用。"));
 						}
-						const tuiMigrated = tab.pageId === "dsh-tavern:conversation-settings" || tab.pageId === "dsh-tavern:presets" || tab.pageId === "dsh-tavern:system-prompt-center";
+						const tuiMigrated = tab.pageId === "dsh-tavern:conversation-settings" || tab.pageId === "dsh-tavern:presets" || tab.pageId === "dsh-tavern:system-prompt-center" || tab.pageId === "dsh-tavern:transfer" || tab.pageId === "dsh-tavern:regex-library" || tab.pageId === "dsh-tavern:card-persona-center";
 						pageNodes.push(h("div", {
 							key: key,
 							hidden: !isActive,

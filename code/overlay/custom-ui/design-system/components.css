@@ -933,6 +933,18 @@ body.dsh-tavern-shell-active .dsh-tavern-wb-page button.ap-help {
   }
 }
 
+/* .tui-* 迁移桥：旧页面类仍承担布局时，用页面作用域保证标准标题与代码控件不被历史选择器压回。 */
+body.dsh-tavern-shell-active .dsh-tavern-wb-page.tui-page .dsh-tavern-status-head.tui-page-head .tui-page-title {
+  font-size: var(--tui-text-2xl);
+  font-weight: var(--tui-weight-semibold);
+  line-height: 1.35;
+}
+body.dsh-tavern-shell-active .dsh-tavern-wb-page[data-wb-page="dsh-tavern:regex-library"] .dsh-tavern-rx-code.tui-textarea {
+  font-family: var(--tui-font-mono);
+  font-size: var(--tui-text-xs);
+  line-height: 1.55;
+}
+
 /* 减弱动效：只关闭过渡，保留加载指示与静态反馈。 */
 @media (prefers-reduced-motion: reduce) {
   :is(.tui-btn, .tui-icon-btn, .tui-input, .tui-select, .tui-textarea, .tui-card--interactive, .tui-page-btn, .tui-drawer, .tui-drawer-overlay, .tui-tooltip, .tui-tooltip-anchor[data-tooltip]::after, .dsh-tavern-btn, .dsh-card-ui-btn, .dsh-card-ui-icon-btn, .dsh-tavern-task-card, .dsh-tavern-card-grid-open, .dsh-tavern-wb-zone, .dsh-tavern-wb-home, .dsh-tavern-wb-chip-main, .dsh-tavern-memory-tab) {

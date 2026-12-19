@@ -70,8 +70,8 @@
 						h("span", null, partNames[part]), h("small", null, available[part] ? currentName(part) : (globalThis.__dshTavernT?.("presetHub.2336c979") ?? "未选择，无法导出")));
 				}),
 				h("div", { className: "dsh-tavern-preset-hub-export-actions" },
-					h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy, onClick: function () { setExporting(null); } }, (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消")),
-					h("button", { type: "button", className: "dsh-tavern-btn primary", disabled: busy || !chosen.length, onClick: function () { void exportBundle(); } }, (globalThis.__dshTavernT?.("presetHub.6fd38a85") ?? "导出所选")))) : null;
+					h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: function () { setExporting(null); } }, (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消")),
+					h("button", { type: "button", className: "dsh-tavern-btn primary tui-btn tui-btn--primary", disabled: busy || !chosen.length, onClick: function () { void exportBundle(); } }, (globalThis.__dshTavernT?.("presetHub.6fd38a85") ?? "导出所选")))) : null;
 			async function importBundle(file) {
 				if (!file) return;
 				let payload, parts = [];
@@ -100,7 +100,7 @@
 					: section === "systemPrompts" ? h(SystemPromptSidebarTab, null)
 					: h(CardPersonaTab, null);
 				return h("div", { className: "dsh-tavern-preset-hub-detail" },
-					workbenchDirect ? null : h("div", { className: "dsh-tavern-preset-hub-back" }, h("button", { type: "button", className: "dsh-tavern-btn", onClick: function () { setSection(""); } }, (globalThis.__dshTavernT?.("presetHub.f745239c") ?? "← 返回预设"))),
+					workbenchDirect ? null : h("div", { className: "dsh-tavern-preset-hub-back" }, h("button", { type: "button", className: "dsh-tavern-btn tui-btn", onClick: function () { setSection(""); } }, (globalThis.__dshTavernT?.("presetHub.f745239c") ?? "← 返回预设"))),
 					h(React.Fragment, { key: generation }, detail));
 			}
 			const icons = {
@@ -118,11 +118,12 @@
 			}
 			const s = summary;
 			return h("div", { className: "dsh-tavern-presets dsh-tavern-preset-hub" },
-				h("div", { className: "dsh-tavern-status-head" },
-					h("div", { className: "dsh-tavern-status-title" }, (globalThis.__dshTavernT?.("common.9a0158b4") ?? "预设")),
+				h("div", { className: "dsh-tavern-status-head tui-page-head" },
+					h("div", { className: "tui-page-head-copy" },
+						h("div", { className: "dsh-tavern-status-title tui-page-title" }, (globalThis.__dshTavernT?.("common.9a0158b4") ?? "预设"))),
 					h("div", { className: "dsh-tavern-system-prompt-top-actions" },
-						h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: function () { importInput.current && importInput.current.click(); } }, (globalThis.__dshTavernT?.("common.60e2bcad") ?? "导入")),
-						h("button", { className: "dsh-tavern-btn primary", disabled: busy || exporting !== null, onClick: beginExport }, (globalThis.__dshTavernT?.("common.aa093cf6") ?? "导出…")),
+						h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: function () { importInput.current && importInput.current.click(); } }, (globalThis.__dshTavernT?.("common.60e2bcad") ?? "导入")),
+						h("button", { className: "dsh-tavern-btn primary tui-btn tui-btn--primary", disabled: busy || exporting !== null, onClick: beginExport }, (globalThis.__dshTavernT?.("common.aa093cf6") ?? "导出…")),
 						h("input", { ref: importInput, type: "file", accept: ".json,application/json", style: { display: "none" }, onChange: function (event) { const file = event.target.files && event.target.files[0]; void importBundle(file); event.target.value = ""; } }))),
 				exportPanel,
 				error ? h("div", { className: "dsh-tavern-dock-error", role: "alert" }, error) : null,

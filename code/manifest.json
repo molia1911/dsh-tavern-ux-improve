@@ -1,6 +1,6 @@
 {
   "name": "dsh-tavern-ux-improve-minimal-overlay",
-  "generatedAt": "2026-12-19T13:43:05.625Z",
+  "generatedAt": "2026-12-19T14:10:25.063Z",
   "upstream": {
     "repository": "https://github.com/flizzywine/dsh-tavern",
     "baselineCommit": "047bbf0e406ac7cefe083aee7157bccdad4c1257",
@@ -9,7 +9,7 @@
   "installRootMapping": "overlay/ 内路径相对于 DSH_TAVERN_HOME（即包含 apps/、custom-ui/ 和 tools/ 的安装根目录）。",
   "hashAlgorithm": "sha256",
   "textEncoding": "UTF-8 without BOM; text files normalized to LF before hashing and packaging",
-  "fileCount": 51,
+  "fileCount": 54,
   "files": [
     {
       "status": "M",
@@ -26,14 +26,14 @@
     {
       "status": "A",
       "path": "apps/dsh-tavern/tavern-plugin/lib/client-assets/tavern.css",
-      "size": 865888,
-      "sha256": "a91d02ebd257261dbcca1d55b6891db57d83e50a49cc4c9e82a5ef30f98b958d"
+      "size": 866461,
+      "sha256": "dd0f771eb91c11caff3da7c4e1de3accc17141ffeef4e6c4c43ee2742b0071f2"
     },
     {
       "status": "A",
       "path": "apps/dsh-tavern/tavern-plugin/lib/client.js",
-      "size": 8099122,
-      "sha256": "90f3723e3934f76b6d90d7e27718eeec032aa25f26b0833fd5b105ba2daa4601"
+      "size": 8102595,
+      "sha256": "f0bedbb77b37de1c484f7f7eae0dc3bf10151b6e38a9a54766854fbbd8262652"
     },
     {
       "status": "M",
@@ -86,14 +86,14 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/card-library.js",
-      "size": 86391,
-      "sha256": "77e06afc3573e3782a24f76e11c4d45390597d2a0032bf0e934e463e1aae66f9"
+      "size": 86439,
+      "sha256": "2127c6eb5cbed0b03c5232ecdc3cc8f7ba4fb98a52355b496333914d68f7ae75"
     },
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/card-personas.js",
-      "size": 7380,
-      "sha256": "5cf1ebca6f2f62e6f2cf3ea0f3a397411dd4bac6d4f45ad2ba826f27e293b27e"
+      "size": 7587,
+      "sha256": "1423b63dd1e0c63c3e31b97d77ccc9a5b645f92e81165466fba4c211c19e4c03"
     },
     {
       "status": "M",
@@ -104,8 +104,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/guide-library.js",
-      "size": 8875,
-      "sha256": "b46d91190c8168d6a7797392b81833f050c33c88ae9e90dd8ef16c9ec9068f7f"
+      "size": 9013,
+      "sha256": "b6b7bd6e99441f33e729be3d34baf0dc1dae464d7a28b3b2cb3043c5df452790"
     },
     {
       "status": "M",
@@ -116,8 +116,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/player-personas.js",
-      "size": 13229,
-      "sha256": "13ec3afa06fbb732fe8d3d3e226daacf30d495bac3cad5c862a4cb7ceca7d972"
+      "size": 13351,
+      "sha256": "6127e6b2d49ff2728dc7ab4264fc170057c246770ec234cb0d947b639a2a70bf"
     },
     {
       "status": "M",
@@ -128,26 +128,32 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/preset-hub.js",
-      "size": 14553,
-      "sha256": "a4bf836249ea7a237a57fd5e37bca43aaa97dd9c70625259eb4e93c7ce07606f"
+      "size": 14709,
+      "sha256": "2880988ce449982b2a86869c19e694402305cc9d84afcf2e9efaaabc8c9761cf"
     },
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/preset-library.js",
-      "size": 35136,
-      "sha256": "a1137fc6a252dd6ae60848a887c44ee4d214bcc2344c35ecf484167449c6ff62"
+      "size": 35637,
+      "sha256": "66809de0b3ba974376089115f85436698875bad0e9e171de74bcc334349d7b02"
     },
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/regex-library.js",
-      "size": 80989,
-      "sha256": "732972efb6385ca40781bc592f8471825cdbd2e7fedea9398b5874e531f5476f"
+      "size": 81835,
+      "sha256": "7255bf0ff55a405ad85110e93cb1253f3e06d4b4d5e9fe4c16043788f79b083b"
     },
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/resources-library.js",
-      "size": 51704,
-      "sha256": "c10632b58d359ac09e48a8a65a987690448bb3c514db4c59be9d141c00bdc73c"
+      "size": 51728,
+      "sha256": "333fadf129d169c65421402e6ed677d544a67a86563cefd6368eda9043e203ab"
+    },
+    {
+      "status": "M",
+      "path": "apps/dsh-tavern/tavern-plugin/src/client/features/settings.js",
+      "size": 58506,
+      "sha256": "3497aac60491094968c0b8d4402111b1b9a138330a91b9c81f8948012a07bf6a"
     },
     {
       "status": "M",
@@ -158,8 +164,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/skills.js",
-      "size": 17189,
-      "sha256": "70e6f2412354e0d11ff8692582802fc0ea3ecff95462dde79460886cda78db97"
+      "size": 17286,
+      "sha256": "f14ca39ea7c0fd913249562e5b39ac88eb726cd1346b413f0308d11a612f99d7"
     },
     {
       "status": "M",
@@ -170,8 +176,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/system-prompts.js",
-      "size": 13834,
-      "sha256": "a33bfa43d07d3a508cfd526714ee5a16a6218c42a6ddc2d1a72ecfd2543dc6a0"
+      "size": 14030,
+      "sha256": "9e34c22e24c5ecce289d6eefe999613c9cf3073688752d8872b2696a5e069a0e"
     },
     {
       "status": "M",
@@ -182,8 +188,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/features/transfer.js",
-      "size": 59150,
-      "sha256": "36ad714770e6366574b0fa5583de7f6a48a85ff6c9b327b2358ce85d30270889"
+      "size": 59561,
+      "sha256": "34a4dabaa37a275390637bcf463e2f5655613f4bda460f11022c626210414958"
     },
     {
       "status": "M",
@@ -218,8 +224,20 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/main.js",
-      "size": 202679,
-      "sha256": "f42383cd4f3246d3d1c44498a016e3b42cd93c0f98b73b19223b7cb9f504a713"
+      "size": 202815,
+      "sha256": "9211232378873e8c8147939cd0a28304ad6472c7c2f93fd9c4d299f421eff2cd"
+    },
+    {
+      "status": "M",
+      "path": "apps/dsh-tavern/tavern-plugin/src/client/modules/about-dialog.js",
+      "size": 23130,
+      "sha256": "f97728a22f409514785159e1f625b86f60006fa676de8852bdc29bc3038f4235"
+    },
+    {
+      "status": "M",
+      "path": "apps/dsh-tavern/tavern-plugin/src/client/modules/confirm-dialog.js",
+      "size": 7488,
+      "sha256": "a63f9fedc8f5686f0fde7f63bd681efa4d354272a88431b7d4bff38cd0afeaa0"
     },
     {
       "status": "A",
@@ -230,8 +248,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/modules/conversation-settings.js",
-      "size": 47978,
-      "sha256": "9e9629539297cf6546acea48c8b087e054057d5be7d2de81d68d70031edb5e63"
+      "size": 47986,
+      "sha256": "53e2b6589f278fc9394cacaf634ac56e350d529d764d602dac9db0f103ba0dab"
     },
     {
       "status": "A",
@@ -242,8 +260,8 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/modules/global-settings.js",
-      "size": 55055,
-      "sha256": "a55d4b4bdc1d385fc1ee46175b8f20da833a0102846b62b11879720f4a638364"
+      "size": 55095,
+      "sha256": "721f86ae12bba4482b8e36266c05662322749c0da7de90e96ace08508a28ef40"
     },
     {
       "status": "M",
@@ -284,14 +302,14 @@
     {
       "status": "M",
       "path": "apps/dsh-tavern/tavern-plugin/src/client/ui/error-center.js",
-      "size": 21693,
-      "sha256": "4717151d634fceab4fdbef318a49a6748a86c9b16832ecc262e8c4b41eaafa88"
+      "size": 21717,
+      "sha256": "e71fde628513778370c3a72c2a676cefd51349d89da7d32905d9efe3f5dcc3e7"
     },
     {
       "status": "A",
       "path": "custom-ui/design-system/components.css",
-      "size": 61703,
-      "sha256": "a1989ad9e1f28f0228148de53ebfe98718a664970ce2cd9938078ae98f10b3a8"
+      "size": 62276,
+      "sha256": "076aca76ae71429a8b2ee99a0b249d01578a1abeecc2c526bdc86fdec88b3803"
     },
     {
       "status": "A",

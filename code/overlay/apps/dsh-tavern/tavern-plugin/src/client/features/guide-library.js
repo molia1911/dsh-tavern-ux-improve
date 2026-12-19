@@ -57,7 +57,7 @@
                 h("div", { className: "dsh-tavern-status-head" }, h("div", { className: "dsh-tavern-status-title" }, (globalThis.__dshTavernT?.("common.75f5f0a8") ?? "Guide 库")),
                     h("button", {
                         type: "button",
-                        className: "dsh-tavern-btn dsh-tavern-context-replay",
+                        className: "dsh-tavern-btn dsh-tavern-context-replay tui-btn",
                         onClick: function () {
                             try {
                                 const guides = window.__dshTavernContextGuides;
@@ -65,25 +65,25 @@
                             } catch (_) {}
                         }
                     }, "本页引导"),
-                    h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: refresh }, (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新"))),
+                    h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: refresh }, (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新"))),
                 h("div", { className: "dsh-tavern-user-profile-body" },
                     h("p", { className: "dsh-tavern-settings-desc", "data-guide": "guide-intro" }, (globalThis.__dshTavernT?.("guideLibrary.b4f6aaa8") ?? "Guide 会注入模型上下文，用来引导剧情走向和文风。在酒馆状态中保存本局 Guide，在这里选择方案加载。加载会追加到本局，不替换已有指导。")),
                     error ? h("p", { role: "alert" }, error) : null,
                     notice ? h("p", { role: "status" }, notice) : null,
                     items === null ? h(PanelLoading, { label: (globalThis.__dshTavernT?.("guideLibrary.a503a5b6") ?? "正在读取 Guide 库…") }) : !items.length ? h(EmptyState, { noun: (globalThis.__dshTavernT?.("guideLibrary.0fee25f0") ?? "方案"), guideKey: "guide-library", text: "还没有保存的 Guide 方案。在酒馆状态写一条本局 Guide 并点「保存到 Guide 库」，保存后会显示在这里。" }) : items.map(item =>
                         h("section", { key: item.id, className: "dsh-tavern-guide-library" },
-                            h("div", { className: "dsh-tavern-guide-heading" }, h("h3", null, item.name), h("button", { className: "dsh-tavern-btn", disabled: busy || !!editing, onClick: () => rename(item) }, (globalThis.__dshTavernT?.("common.1cd80fd7") ?? "重命名"))),
+                            h("div", { className: "dsh-tavern-guide-heading" }, h("h3", null, item.name), h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy || !!editing, onClick: () => rename(item) }, (globalThis.__dshTavernT?.("common.1cd80fd7") ?? "重命名"))),
                             editing?.id === item.id ? null : h("details", null, h("summary", null, (globalThis.__dshTavernT ? globalThis.__dshTavernT("guideLibrary.174cc731", { p0: item.guides.length }) : ("查看指导（" + item.guides.length + " 条）"))), item.guides.map((text, index) => h("p", { key: index, className: "dsh-tavern-guide-text" }, text))),
                             editing?.id === item.id ? h("div", { className: "dsh-tavern-guide-editor" },
                                 h("p", { className: "dsh-tavern-settings-desc" }, (globalThis.__dshTavernT?.("guideLibrary.0302fbfd") ?? "可增加、删除或修改 Guide，点击保存修改后生效。")),
                                 drafts.map((text, index) => h("div", { key: index },
                                     h("label", null, "Guide " + (index + 1), h("textarea", { className: "dsh-tavern-regen-input", rows: 3, value: text, maxLength: 2000, disabled: busy, onChange: event => setDrafts(drafts.map((value, n) => n === index ? event.target.value : value)) })),
-                                    h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: () => setDrafts(drafts.filter((_, n) => n !== index)) }, (globalThis.__dshTavernT?.("guideLibrary.444e1c76") ?? "删除这条 Guide")))),
+                                    h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: () => setDrafts(drafts.filter((_, n) => n !== index)) }, (globalThis.__dshTavernT?.("guideLibrary.444e1c76") ?? "删除这条 Guide")))),
                                 h("div", { className: "dsh-tavern-guide-actions" },
-                                    h("button", { className: "dsh-tavern-btn", disabled: busy || drafts.length >= 20, onClick: () => setDrafts([...drafts, ""]) }, (globalThis.__dshTavernT?.("guideLibrary.b908ba7a") ?? "添加 Guide")),
-                                    h("button", { className: "dsh-tavern-btn", disabled: busy || !drafts.length || drafts.some(text => !text.trim()), onClick: () => update(editing, { guides: drafts }) }, (globalThis.__dshTavernT?.("common.60b4ae90") ?? "保存修改")),
-                                    h("button", { className: "dsh-tavern-btn", disabled: busy, onClick: () => setEditing(null) }, (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消")))) : h("div", { className: "dsh-tavern-guide-actions" },
-                                h("button", { className: "dsh-tavern-btn primary", disabled: busy || !!editing || !sessionId, onClick: () => load(item.id) }, (globalThis.__dshTavernT?.("guideLibrary.3c11bc8d") ?? "加载到本局")),
-                                h("button", { className: "dsh-tavern-btn", disabled: busy || !!editing, onClick: () => { setEditing(item); setDrafts([...item.guides]); setError(""); setNotice(""); } }, (globalThis.__dshTavernT?.("common.c9c77517") ?? "修改")),
-                                h("button", { className: "dsh-tavern-btn danger", disabled: busy || !!editing, onClick: () => remove(item) }, (globalThis.__dshTavernT?.("guideLibrary.5ce5cf57") ?? "删除方案")))))));
+                                    h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy || drafts.length >= 20, onClick: () => setDrafts([...drafts, ""]) }, (globalThis.__dshTavernT?.("guideLibrary.b908ba7a") ?? "添加 Guide")),
+                                    h("button", { className: "dsh-tavern-btn primary tui-btn tui-btn--primary", disabled: busy || !drafts.length || drafts.some(text => !text.trim()), onClick: () => update(editing, { guides: drafts }) }, (globalThis.__dshTavernT?.("common.60b4ae90") ?? "保存修改")),
+                                    h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: () => setEditing(null) }, (globalThis.__dshTavernT?.("common.4d0b4688") ?? "取消")))) : h("div", { className: "dsh-tavern-guide-actions" },
+                                h("button", { className: "dsh-tavern-btn primary tui-btn tui-btn--primary", disabled: busy || !!editing || !sessionId, onClick: () => load(item.id) }, (globalThis.__dshTavernT?.("guideLibrary.3c11bc8d") ?? "加载到本局")),
+                                h("button", { className: "dsh-tavern-btn tui-btn", disabled: busy || !!editing, onClick: () => { setEditing(item); setDrafts([...item.guides]); setError(""); setNotice(""); } }, (globalThis.__dshTavernT?.("common.c9c77517") ?? "修改")),
+                                h("button", { className: "dsh-tavern-btn danger tui-btn tui-btn--danger", disabled: busy || !!editing, onClick: () => remove(item) }, (globalThis.__dshTavernT?.("guideLibrary.5ce5cf57") ?? "删除方案")))))));
         }

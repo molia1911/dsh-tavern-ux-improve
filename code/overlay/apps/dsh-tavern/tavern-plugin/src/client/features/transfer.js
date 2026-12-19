@@ -572,8 +572,8 @@ function createTransferFeatureModule() {
 					h("div", { className: "dsh-tavern-transfer-part-main" },
 						h("div", { className: "dsh-tavern-transfer-part-name" },
 							h("strong", null, part.label),
-							part.privacy ? h("span", { className: "dsh-tavern-transfer-tag" }, part.privacy) : null,
-							part.supported ? null : h("span", { className: "dsh-tavern-transfer-tag is-muted" }, (globalThis.__dshTavernT?.("transfer.8f417ddb") ?? "下一版"))
+							part.privacy ? h("span", { className: "dsh-tavern-transfer-tag tui-tag" }, part.privacy) : null,
+							part.supported ? null : h("span", { className: "dsh-tavern-transfer-tag is-muted tui-tag" }, (globalThis.__dshTavernT?.("transfer.8f417ddb") ?? "下一版"))
 						),
 						h("p", { className: "dsh-tavern-transfer-note" }, part.note || "")
 					),
@@ -581,7 +581,7 @@ function createTransferFeatureModule() {
 						h("span", { className: "dsh-tavern-transfer-count" }, part.items.length ? part.items.length + " " + (part.unit || (globalThis.__dshTavernT?.("transfer.64728a77") ?? "项")) : (globalThis.__dshTavernT?.("transfer.7204e6fa") ?? "本机没有")),
 						h("span", { className: "dsh-tavern-transfer-size" }, size),
 						part.items.length ? h("button", {
-							type: "button", className: "dsh-tavern-transfer-expand",
+							type: "button", className: "dsh-tavern-transfer-expand tui-icon-btn",
 							"aria-label": (open ? (globalThis.__dshTavernT?.("common.5d581564") ?? "收起") : (globalThis.__dshTavernT?.("common.b0e24833") ?? "展开")) + part.label,
 							onClick: function () { setOpenParts(function (current) { const next = Object.assign({}, current); if (next[part.kind]) delete next[part.kind]; else next[part.kind] = true; return next }) }
 						}, h("svg", { width: 12, height: 12, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, h("path", { d: "M4 6l4 4 4-4" }))) : null
@@ -608,7 +608,7 @@ function createTransferFeatureModule() {
 						detail: (globalThis.__dshTavernT?.("transfer.5bdcffc3") ?? "请检查上方错误提示，或点击下方按钮重新加载"),
 						spinning: false,
 						showMeter: false,
-						action: h("div", null, h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy || loadingCatalog, onClick: function () { void refresh() } }, (globalThis.__dshTavernT?.("common.5982c44c") ?? "重新加载")))
+						action: h("div", null, h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: busy || loadingCatalog, onClick: function () { void refresh() } }, (globalThis.__dshTavernT?.("common.5982c44c") ?? "重新加载")))
 					})
 				)
 			}
@@ -641,9 +641,9 @@ function createTransferFeatureModule() {
 			return h("div", { className: "dsh-tavern-transfer-body", ref: bodyRef },
 				h("div", { className: "dsh-tavern-transfer-quick" },
 					h("span", { className: "dsh-tavern-transfer-quick-label" }, (globalThis.__dshTavernT?.("transfer.c49358fe") ?? "快速选择")),
-					h("button", { type: "button", className: "dsh-tavern-transfer-chip", disabled: busy || loadingCatalog, onClick: function () { quickSelect("all") } }, (globalThis.__dshTavernT?.("common.778fc8f9") ?? "全部")),
-					h("button", { type: "button", className: "dsh-tavern-transfer-chip", disabled: busy || loadingCatalog, onClick: function () { quickSelect("domains") } }, (globalThis.__dshTavernT?.("transfer.5958b628") ?? "设定与写法")),
-					h("button", { type: "button", className: "dsh-tavern-transfer-chip", disabled: busy || loadingCatalog, onClick: function () { setSelected({}); setExported(null) } }, (globalThis.__dshTavernT?.("common.84fcd70d") ?? "清空"))
+					h("button", { type: "button", className: "dsh-tavern-transfer-chip tui-btn tui-btn--xs", disabled: busy || loadingCatalog, onClick: function () { quickSelect("all") } }, (globalThis.__dshTavernT?.("common.778fc8f9") ?? "全部")),
+					h("button", { type: "button", className: "dsh-tavern-transfer-chip tui-btn tui-btn--xs", disabled: busy || loadingCatalog, onClick: function () { quickSelect("domains") } }, (globalThis.__dshTavernT?.("transfer.5958b628") ?? "设定与写法")),
+					h("button", { type: "button", className: "dsh-tavern-transfer-chip tui-btn tui-btn--xs", disabled: busy || loadingCatalog, onClick: function () { setSelected({}); setExported(null) } }, (globalThis.__dshTavernT?.("common.84fcd70d") ?? "清空"))
 				),
 				renderedGroups.length ? renderedGroups : renderProgressBox({
 					title: loadingCatalog ? (globalThis.__dshTavernT?.("transfer.29d5d004") ?? "正在加载可迁移的数据…") : (globalThis.__dshTavernT?.("transfer.1190ee84") ?? "暂无可导出的板块数据"),
@@ -663,13 +663,13 @@ function createTransferFeatureModule() {
 					// 存在原生 APK 下载桥接（DshNativeDownload）时改用按钮直接走原生桥接，避免 <a href="/api/..."> 被误拦截。
 					exportRef.current && exportRef.current.url && !(typeof hasNativeTavernDownload === "function" && hasNativeTavernDownload())
 						? h("a", {
-							className: "dsh-tavern-btn primary dsh-tavern-transfer-save",
+							className: "dsh-tavern-btn tui-btn tui-btn--primary primary dsh-tavern-transfer-save",
 							href: exportRef.current.url,
 							download: exportRef.current.filename,
 							role: "button"
 						}, (globalThis.__dshTavernT?.("transfer.386610f1") ?? "保存到手机"))
-						: h("button", { type: "button", className: "dsh-tavern-btn primary", disabled: busy || savingExport, onClick: function () { saveExport(exportRef.current) } }, (globalThis.__dshTavernT?.("transfer.386610f1") ?? "保存到手机")),
-					h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy, onClick: submitExport }, (globalThis.__dshTavernT?.("transfer.76b77a20") ?? "再导出"))
+						: h("button", { type: "button", className: "dsh-tavern-btn tui-btn tui-btn--primary primary", disabled: busy || savingExport, onClick: function () { saveExport(exportRef.current) } }, (globalThis.__dshTavernT?.("transfer.386610f1") ?? "保存到手机")),
+					h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: submitExport }, (globalThis.__dshTavernT?.("transfer.76b77a20") ?? "再导出"))
 				) : null,
 				exported ? h("p", { className: "dsh-tavern-transfer-hint" },
 					(globalThis.__dshTavernT?.("transfer.ac104bdc") ?? "点「保存到手机」后没有弹出保存位置，是当前窗口不支持下载：把酒馆地址复制到系统浏览器（Chrome 等）打开，在那里再导出一次，文件会进手机的「下载」。")
@@ -766,7 +766,7 @@ function createTransferFeatureModule() {
 						),
 						h("button", {
 							type: "button",
-							className: "dsh-tavern-btn dsh-tavern-transfer-migration-btn",
+							className: "dsh-tavern-btn tui-btn dsh-tavern-transfer-migration-btn",
 							disabled: busy,
 							onClick: downloadMigrationScript
 						}, (globalThis.__dshTavernT?.("transfer.8fd91c63") ?? "下载酒馆迁移助手脚本"))
@@ -816,8 +816,8 @@ function createTransferFeatureModule() {
 							h("div", { className: "dsh-tavern-transfer-part-main" },
 								h("div", { className: "dsh-tavern-transfer-part-name" },
 									h("strong", null, part.label),
-									part.importable ? null : h("span", { className: "dsh-tavern-transfer-tag is-muted" }, (globalThis.__dshTavernT?.("transfer.21b14bcd") ?? "不导入")),
-									part.conflicts ? h("span", { className: "dsh-tavern-transfer-tag is-warn" },
+									part.importable ? null : h("span", { className: "dsh-tavern-transfer-tag is-muted tui-tag" }, (globalThis.__dshTavernT?.("transfer.21b14bcd") ?? "不导入")),
+									part.conflicts ? h("span", { className: "dsh-tavern-transfer-tag is-warn tui-tag tui-tag--warning" },
 										part.kind === "plugin-data" ? ((globalThis.__dshTavernT?.("transfer.17d89192") ?? "覆盖 ") + part.conflicts)
 											: part.kind === "settings" ? (globalThis.__dshTavernT?.("transfer.db959dd2") ?? "合并设置")
 											: (globalThis.__dshTavernT ? globalThis.__dshTavernT("transfer.deae6ec3", { p0: part.conflicts }) : ("同名 " + part.conflicts))
@@ -834,7 +834,7 @@ function createTransferFeatureModule() {
 										.concat(part.kind === "chats" ? [{ value: "latest", label: (globalThis.__dshTavernT?.("transfer.db4fc69a") ?? "只导最新进度（快）") }] : [], [{ value: "skip", label: (globalThis.__dshTavernT?.("transfer.31a98593") ?? "跳过") }])
 								}),
 								items.length ? h("button", {
-									type: "button", className: "dsh-tavern-transfer-expand",
+									type: "button", className: "dsh-tavern-transfer-expand tui-icon-btn",
 									"aria-label": (open ? (globalThis.__dshTavernT?.("common.5d581564") ?? "收起") : (globalThis.__dshTavernT?.("common.b0e24833") ?? "展开")) + part.label,
 									onClick: function () { setOpenImport(function (current) { const next = Object.assign({}, current); if (next[part.kind]) delete next[part.kind]; else next[part.kind] = true; return next }) }
 								}, h("svg", { width: 12, height: 12, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, h("path", { d: "M4 6l4 4 4-4" }))) : null
@@ -872,10 +872,10 @@ function createTransferFeatureModule() {
 					state.result.backupPath ? h("p", { className: "dsh-tavern-transfer-hint" }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("transfer.d2f05aa5", { p0: state.result.backupPath }) : ("覆盖前的设置备份在 " + state.result.backupPath))) : null,
 					(state.result.results || []).some(function (row) { return (row.failed || []).length }) ? h("p", { className: "dsh-tavern-transfer-warn" },
 						(state.result.results.find(function (row) { return (row.failed || []).length }).failed || []).map(function (item) { return item.title + "：" + item.error }).join("；")) : null,
-					undoToken && !state.undo ? h("button", { type: "button", className: "dsh-tavern-btn danger", disabled: busy, onClick: undoImport }, (globalThis.__dshTavernT?.("transfer.3b0a07a1") ?? "撤销本次导入")) : null,
+					undoToken && !state.undo ? h("button", { type: "button", className: "dsh-tavern-btn tui-btn tui-btn--danger danger", disabled: busy, onClick: undoImport }, (globalThis.__dshTavernT?.("transfer.3b0a07a1") ?? "撤销本次导入")) : null,
 					state.undo ? h("p", { className: "dsh-tavern-transfer-hint" }, (globalThis.__dshTavernT?.("transfer.23dc37c4") ?? "已撤销 ") + (state.undo.removed || []).length + (globalThis.__dshTavernT?.("common.12de8e12") ?? " 项") +
 						((state.undo.skipped || []).length ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("transfer.ab379062", { p0: state.undo.skipped.length, p1: state.undo.skipped.map(function (row) { return (row.path || row.title) + "：" + row.reason }).slice(0, 3).join("；") }) : ("；跳过 " + state.undo.skipped.length + " 项（" + state.undo.skipped.map(function (row) { return (row.path || row.title) + "：" + row.reason }).slice(0, 3).join("；") + "）")) : "")) : null,
-					h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy, onClick: function () { setImporting(null) } }, (globalThis.__dshTavernT?.("transfer.ef40736e") ?? "再导入一个包"))
+					h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: function () { setImporting(null) } }, (globalThis.__dshTavernT?.("transfer.ef40736e") ?? "再导入一个包"))
 				) : null,
 				state.stage !== "done" ? h("div", { className: "dsh-tavern-transfer-bar is-inline" },
 					h("div", { className: "dsh-tavern-transfer-summary" },
@@ -889,14 +889,14 @@ function createTransferFeatureModule() {
 						(state.policies && state.policies.chats === "latest") ? h("span", { className: "is-warn" }, (globalThis.__dshTavernT?.("transfer.7a30c9eb") ?? "对话只带最新进度，可回退的存档点不导")) : null,
 						state.stage === "applying" ? h("span", { className: "is-warn" }, applyProgressText()) : null
 					),
-					h("button", { type: "button", className: "dsh-tavern-btn primary", disabled: busy || totals.applyCount === 0, onClick: applyImport, title: state.stage === "applying" ? (globalThis.__dshTavernT?.("transfer.329c7b38") ?? "导入还在进行，大包可能要几分钟") : "" }, busy ? (globalThis.__dshTavernT?.("transfer.de56a0bf") ?? "导入中…") : (globalThis.__dshTavernT?.("transfer.de6433b7") ?? "确认导入"))
+					h("button", { type: "button", className: "dsh-tavern-btn tui-btn tui-btn--primary primary", disabled: busy || totals.applyCount === 0, onClick: applyImport, title: state.stage === "applying" ? (globalThis.__dshTavernT?.("transfer.329c7b38") ?? "导入还在进行，大包可能要几分钟") : "" }, busy ? (globalThis.__dshTavernT?.("transfer.de56a0bf") ?? "导入中…") : (globalThis.__dshTavernT?.("transfer.de6433b7") ?? "确认导入"))
 				) : null
 			)
 		}
 
 		const modeButton = function (id, label) {
 			return h("button", {
-				type: "button", className: "dsh-tavern-transfer-mode" + (mode === id ? " is-on" : ""),
+				type: "button", className: "dsh-tavern-transfer-mode tui-btn" + (mode === id ? " is-on" : ""),
 				"aria-pressed": mode === id,
 				onClick: function () { setMode(id) }
 			}, label)
@@ -905,12 +905,12 @@ function createTransferFeatureModule() {
 		const exportInfo = buildExportProgressInfo()
 
 		return h("div", { className: "dsh-tavern-transfer" },
-			h("div", { className: "dsh-tavern-status-head dsh-tavern-transfer-head" },
-				h("div", null,
-					h("div", { className: "dsh-tavern-status-title" }, (globalThis.__dshTavernT?.("transfer.408b2790") ?? "导出与导入")),
-					h("div", { className: "dsh-tavern-question-sub" }, (globalThis.__dshTavernT?.("transfer.9e372366") ?? "把选中的板块打成一个 .dshtransfer，换台机器再整包读回来"))
+			h("div", { className: "dsh-tavern-status-head dsh-tavern-transfer-head tui-page-head" },
+				h("div", { className: "dsh-tavern-transfer-head-copy tui-page-head-copy" },
+					h("div", { className: "dsh-tavern-status-title tui-page-title" }, (globalThis.__dshTavernT?.("transfer.408b2790") ?? "导出与导入")),
+					h("div", { className: "dsh-tavern-question-sub tui-page-desc" }, (globalThis.__dshTavernT?.("transfer.9e372366") ?? "把选中的板块打成一个 .dshtransfer，换台机器再整包读回来"))
 				),
-				h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy || loadingCatalog, onClick: function () { void refresh() } }, loadingCatalog ? (globalThis.__dshTavernT?.("common.300ee3de") ?? "加载中…") : (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新"))
+				h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: busy || loadingCatalog, onClick: function () { void refresh() } }, loadingCatalog ? (globalThis.__dshTavernT?.("common.300ee3de") ?? "加载中…") : (globalThis.__dshTavernT?.("common.38108eaa") ?? "刷新"))
 			),
 			h("div", { className: "dsh-tavern-transfer-modes" }, modeButton("export", (globalThis.__dshTavernT?.("common.18889679") ?? "导出")), modeButton("import", (globalThis.__dshTavernT?.("common.60e2bcad") ?? "导入"))),
 			error ? h("div", { className: "dsh-tavern-transfer-error" }, error) : null,
@@ -936,7 +936,7 @@ function createTransferFeatureModule() {
 					h(Switch, { label: (globalThis.__dshTavernT?.("transfer.4ad41a13") ?? "含对话配图"), checked: includeImages, disabled: busy || !chatsSelected, onChange: setIncludeImages }),
 					h("span", { "aria-hidden": "true" }, (globalThis.__dshTavernT?.("transfer.4ad41a13") ?? "含对话配图"))
 				),
-				h("button", { type: "button", className: "dsh-tavern-btn primary", disabled: busy || loadingCatalog || !stats.count, onClick: submitExport }, exportInfo ? (globalThis.__dshTavernT?.("transfer.5a2a77fe") ?? "打包中…") : (globalThis.__dshTavernT?.("transfer.95d33861") ?? "生成导出包"))
+				h("button", { type: "button", className: "dsh-tavern-btn tui-btn tui-btn--primary primary", disabled: busy || loadingCatalog || !stats.count, onClick: submitExport }, exportInfo ? (globalThis.__dshTavernT?.("transfer.5a2a77fe") ?? "打包中…") : (globalThis.__dshTavernT?.("transfer.95d33861") ?? "生成导出包"))
 			) : null
 		)
 	}

@@ -336,12 +336,12 @@
 				onFocus: function () { setPaused(true); },
 				onBlur: function (event) { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }
 			},
-				h("div", { className: "dsh-tavern-error-center-head" }, h("span", null, (globalThis.__dshTavernT?.("errorCenter.c89853ea") ?? "最新错误")), h("button", { type: "button", className: "dsh-tavern-btn", onClick: handleCopy }, copyLabel), h("button", { type: "button", className: "dsh-tavern-btn", onClick: tavernErrorHub.clear }, (globalThis.__dshTavernT?.("common.7b15e5e8") ?? "清除"))),
+				h("div", { className: "dsh-tavern-error-center-head" }, h("span", null, (globalThis.__dshTavernT?.("errorCenter.c89853ea") ?? "最新错误")), h("button", { type: "button", className: "dsh-tavern-btn tui-btn", onClick: handleCopy }, copyLabel), h("button", { type: "button", className: "dsh-tavern-btn tui-btn", onClick: tavernErrorHub.clear }, (globalThis.__dshTavernT?.("common.7b15e5e8") ?? "清除"))),
 				h("div", { className: "dsh-tavern-error-list" }, h("article", { className: "dsh-tavern-error-item", key: item.id },
 					h("div", { className: "dsh-tavern-error-meta" }, h("span", null, item.source), item.count > 1 ? h("span", null, (globalThis.__dshTavernT ? globalThis.__dshTavernT("errorCenter.8695ec5c", { p0: item.count }) : ("重复 " + item.count + " 次"))) : null, h("time", { dateTime: new Date(item.lastAt).toISOString() }, formatErrorTime(item.lastAt))),
 					h("div", { className: "dsh-tavern-error-message" }, said),
 					copyState === "failed" ? h("div", { className: "dsh-tavern-error-copy-hint", role: "status" }, (globalThis.__dshTavernT?.("imageCardGallery.06f128b3") ?? "复制失败，请选中下方内容手动复制")) : null,
-					item.moduleFailure ? h("div", { className: "dsh-tavern-error-actions" }, h("button", { type: "button", className: "dsh-tavern-btn", onClick: function () { window.location.reload(); } }, (globalThis.__dshTavernT?.("errorCenter.efb76932") ?? "刷新页面重试"))) : null,
+					item.moduleFailure ? h("div", { className: "dsh-tavern-error-actions" }, h("button", { type: "button", className: "dsh-tavern-btn tui-btn", onClick: function () { window.location.reload(); } }, (globalThis.__dshTavernT?.("errorCenter.efb76932") ?? "刷新页面重试"))) : null,
 					h("details", {
 						className: item.moduleFailure ? "dsh-tavern-error-details dsh-tavern-module-error-details" : "dsh-tavern-error-details",
 						open: detailsOpen,

@@ -521,7 +521,7 @@ function createConversationSettingsModule({
         const owner = props.sessions.subagentAddress(props.sessionId)?.parentSessionId || props.sessionId;
         const mode = useTavernSessionMode(owner);
         if (!isPlayMode(mode)) return null;
-        return h("button", { type: "button", className: "dsh-tavern-btn dsh-tavern-header-settings", "aria-label": (globalThis.__dshTavernT?.("common.26b6ba8d") ?? "酒馆状态"), title: (globalThis.__dshTavernT?.("conversationSettings.aa4c74b9") ?? "查看本局酒馆状态"), onClick: () => props.open(owner) },
+        return h("button", { type: "button", className: "dsh-tavern-btn dsh-tavern-header-settings tui-btn", "aria-label": (globalThis.__dshTavernT?.("common.26b6ba8d") ?? "酒馆状态"), title: (globalThis.__dshTavernT?.("conversationSettings.aa4c74b9") ?? "查看本局酒馆状态"), onClick: () => props.open(owner) },
             h("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", "aria-hidden": "true" },
                 h("path", { d: "M4 7h3m4 0h9M4 17h9m4 0h3" }),
                 h("circle", { cx: 9, cy: 7, r: 2 }), h("circle", { cx: 15, cy: 17, r: 2 })),

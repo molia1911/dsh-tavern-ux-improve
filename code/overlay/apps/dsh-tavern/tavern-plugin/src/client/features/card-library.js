@@ -320,7 +320,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 			const libraryDrop = useTavernCardDrop(importCardFiles, !selectedPath);
 			const h = React.createElement;
 			if (selectedPath) {
-				if (!card || (card.path && card.path !== selectedPath)) return h("div", { className: "dsh-tavern-library dsh-tavern-card-library" }, h("div", { className: "dsh-tavern-status-head" }, h("button", { className: "dsh-tavern-btn", onClick: clearCard }, (globalThis.__dshTavernT?.("cardLibrary.9a518457") ?? "← 返回人物卡库"))), loading ? h(PanelLoading, { shape: "fields", label: (globalThis.__dshTavernT?.("common.c1719848") ?? "正在读取人物卡…") }) : error ? h("div", { className: "dsh-tavern-dock-error" }, error, h("button", { className: "dsh-tavern-btn", onClick: function () { loadCard(selectedPath); } }, (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"))) : h("div", { className: "dsh-tavern-empty" }, (globalThis.__dshTavernT?.("cardLibrary.9e3e2906") ?? "人物卡读取失败"), h("button", { className: "dsh-tavern-btn", onClick: function () { loadCard(selectedPath); } }, (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"))));
+				if (!card || (card.path && card.path !== selectedPath)) return h("div", { className: "dsh-tavern-library dsh-tavern-card-library" }, h("div", { className: "dsh-tavern-status-head" }, h("button", { className: "dsh-tavern-btn tui-btn", onClick: clearCard }, (globalThis.__dshTavernT?.("cardLibrary.9a518457") ?? "← 返回人物卡库"))), loading ? h(PanelLoading, { shape: "fields", label: (globalThis.__dshTavernT?.("common.c1719848") ?? "正在读取人物卡…") }) : error ? h("div", { className: "dsh-tavern-dock-error" }, error, h("button", { className: "dsh-tavern-btn tui-btn", onClick: function () { loadCard(selectedPath); } }, (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"))) : h("div", { className: "dsh-tavern-empty" }, (globalThis.__dshTavernT?.("cardLibrary.9e3e2906") ?? "人物卡读取失败"), h("button", { className: "dsh-tavern-btn tui-btn", onClick: function () { loadCard(selectedPath); } }, (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"))));
 				const listedCard = cards.find(item => item.path === selectedPath);
 				// The header: the name with ✎ (重命名), its tags and the card's ⋯ (TavernCardMenu, as on its tile, with the page's
 				// low-frequency actions: 导出, 管理存档, 引用 …); 开始游玩 is the standalone primary button in the hero.
@@ -348,7 +348,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 					h("div", { className: "dsh-tavern-library-head-actions" },
 						h("button", {
 							type: "button",
-							className: "dsh-tavern-btn dsh-tavern-context-replay",
+							className: "dsh-tavern-btn dsh-tavern-context-replay tui-btn",
 							onClick: function () {
 								try {
 									const guides = window.__dshTavernContextGuides;
@@ -880,7 +880,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 						),
 						typeof props.onOpenStoryGraph === "function" ? h("button", {
 							type: "button",
-							className: "dsh-tavern-btn",
+							className: "dsh-tavern-btn tui-btn",
 							onClick: function () { props.onOpenStoryGraph(cardPath); }
 						}, (globalThis.__dshTavernT?.("common.94a81bdc") ?? "打开剧情图面板 ↗")) : null
 					),
@@ -918,7 +918,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 				h(WorldBookAddMenu, { choices: worldBookAddChoices, loading: worldBookCatalogLoading, disabled: worldBookBusy, onOpen: function () { loadWorldBookCatalog(); }, onPick: bindWorldBook }),
 				worldBookError ? h("div", { className: "dsh-card-error" },
 					worldBookError,
-					h("button", { className: "dsh-tavern-btn", disabled: worldBookCatalogLoading, onClick: function () { loadWorldBookCatalog(true); } }, worldBookCatalogLoading ? (globalThis.__dshTavernT?.("common.fcabadb2") ?? "正在读取…") : (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"))
+					h("button", { className: "dsh-tavern-btn tui-btn", disabled: worldBookCatalogLoading, onClick: function () { loadWorldBookCatalog(true); } }, worldBookCatalogLoading ? (globalThis.__dshTavernT?.("common.fcabadb2") ?? "正在读取…") : (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"))
 				) : null,
 				worldBookCatalogWarning ? h("div", { className: "dsh-card-error" }, worldBookCatalogWarning) : null
 			);

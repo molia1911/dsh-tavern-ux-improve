@@ -23,8 +23,8 @@ function createGlobalSettingsModule({ React, rpc, notifySettingsChanged, TavernD
             finally { setBusy(false); }
         }
         return h(TavernSettingRow, { title: (globalThis.__dshTavernT?.("common.59b679bf") ?? "升级存档格式（更快更省空间）"), help: (globalThis.__dshTavernT?.("globalSettings.47ef7c1f") ?? "在这里批量升级，或从「酒馆状态」只升级当前一局。更早的存档须先完成存档迁移。"), note: notice },
-            h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy, onClick: () => run(3) }, (globalThis.__dshTavernT?.("globalSettings.65e01f0c") ?? "升级所有存档")),
-            h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy, onClick: () => run(2) }, (globalThis.__dshTavernT?.("globalSettings.78450cd2") ?? "全部转回")));
+            h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: () => run(3) }, (globalThis.__dshTavernT?.("globalSettings.65e01f0c") ?? "升级所有存档")),
+            h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled: busy, onClick: () => run(2) }, (globalThis.__dshTavernT?.("globalSettings.78450cd2") ?? "全部转回")));
     }
     function GlobalPlayDefaults({ settings, children }) {
         const h = React.createElement;
@@ -151,7 +151,7 @@ function createGlobalSettingsModule({ React, rpc, notifySettingsChanged, TavernD
                     validate: value => value.trim() ? "" : "名称不能为空", onCommit: name => save({ ...profile, name: name.trim() }) }),
                 tools: [
                     notice ? h("span", { key: "n", className: "dsh-tavern-gs-notice" + (notice.tone === "alert" ? " is-alert" : ""), role: notice.tone === "alert" ? "alert" : "status" }, notice.text) : null,
-                    h("button", { key: "a", type: "button", className: "dsh-tavern-btn", disabled: !named.length, onClick: () => { queue.current = queue.current.then(() => onApply(latest.current)); } }, "应用"),
+                    h("button", { key: "a", type: "button", className: "dsh-tavern-btn tui-btn", disabled: !named.length, onClick: () => { queue.current = queue.current.then(() => onApply(latest.current)); } }, "应用"),
                     h(packUi.Popover, { key: "m", label: PROFILE_NOUN + "操作", trigger: ({ toggle, open }) => h(packUi.IconButton, { icon: "more", label: "更多", "aria-expanded": open, onClick: toggle }),
                         content: close => [h(packUi.MenuItem, { key: "d", danger: true, onClick: () => { close(); remove(); } }, "删除…")] })] })),
             h("div", { className: "dsh-tavern-settings-section dsh-tavern-global-settings" },
@@ -423,7 +423,7 @@ function createGlobalSettingsModule({ React, rpc, notifySettingsChanged, TavernD
                         note: state.antigravityDiagnostics.warnings.map(item => item.message).join("；"),
                         noteTone: "warn"
                     },
-                        h("button", { type: "button", className: "dsh-tavern-btn", disabled, onClick: applyAntigravityFix }, "一键同步推荐配置")) : null)),
+                        h("button", { type: "button", className: "dsh-tavern-btn tui-btn", disabled, onClick: applyAntigravityFix }, "一键同步推荐配置")) : null)),
             group(globalThis.__dshTavernI18n?.isZh?.() === false ? "About" : "关于", "",
                 card(h(TavernSettingRow, {
                     key: "tavernAbout",
@@ -435,7 +435,7 @@ function createGlobalSettingsModule({ React, rpc, notifySettingsChanged, TavernD
                 },
                     h("button", {
                         type: "button",
-                        className: "dsh-tavern-btn",
+                        className: "dsh-tavern-btn tui-btn",
                         "aria-haspopup": "dialog",
                         onClick: () => setAboutOpen(true)
                     }, globalThis.__dshTavernI18n?.isZh?.() === false ? "References & Legal Notice" : "项目引用与免责声明")))),
