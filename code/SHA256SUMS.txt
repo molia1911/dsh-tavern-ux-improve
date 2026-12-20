@@ -3,6 +3,11 @@
 cd1bc13adf15d6d163ff7fae812b2461fa0a0387b2dc4e5247cbea3bc1b04bfc  overlay/apps/dsh-tavern/tavern-plugin/lib/client-assets/tavern.css
 a66d5ef320dda50f1675c9149a5fccf843796ce0cc38d18522bd4660eca470ca  overlay/apps/dsh-tavern/tavern-plugin/lib/client.js
 4f964b550b9d4c223991113556db22bfb2c9a8f909ef3378c6626d6470119db5  overlay/apps/dsh-tavern/tavern-plugin/package.json
+bb0274efbfe8915a88b2999a16405cbf6fcdab92183fca1b829caabd2801e1e6  overlay/apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/asset-pack-card-ui.js
+bd2f1e3c022f5cc538ee0abb20416aea17d9ae706084260d3da6bf6fdae2f989  overlay/apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/bubbles.js
+8f3c6b755a6c6140e37295e9055f3a993faab016013c42b03307605596611f86  overlay/apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/skin-adapter.cjs
+85dd9d358280c3b4b5beeec9d1c7052dd28dcda07481b1e9e9bdf61eb938ad98  overlay/apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/skin-buttons.cjs
+17acf27649bda29781365376e9ccd0fd17c1f2962b904509e740b8d4f7b347f6  overlay/apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/themes.css
 e3f9c56b2c1500c7b3a4854ea6aaa6e34aa56602a0fa7f53c13f42fb0a114030  overlay/apps/dsh-tavern/tavern-plugin/src/client/asset-launcher.js
 f89c1c212daeab7bc4d362f3fc259a6effdad9ed2742fc003e26e92e16bd1c84  overlay/apps/dsh-tavern/tavern-plugin/src/client/asset-pack-setup-ui.js
 dafb2eb2f33acab6985b55255ca97468874418fd304ad24706ebea153e7bc454  overlay/apps/dsh-tavern/tavern-plugin/src/client/asset-pack-ui.js

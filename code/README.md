@@ -8,7 +8,7 @@
 - 许可证：AGPL-3.0；上游 LICENSE 与第三方声明见本目录 `LICENSE`、`THIRD_PARTY_NOTICES.upstream.md`
 - 文件清单与 SHA256：`manifest.json`、`SHA256SUMS.txt`
 
-本覆盖层包含工作台信息架构、分组折叠、预设分流、玩家人设、本局设置样式、新手引导对比度、页签清空和系统外观中文文案等改动。功能说明、复现命令和验证记录见仓库根目录的[技术改动与复现手册](../技术改动与复现手册.md)。
+本覆盖层在保留 DSH-Tavern 原有导入导出与迁移入口的前提下，整理左侧游玩栏和右侧工作台：存档搜索会归一化空格并覆盖当前分组，对局保留稳定序号与手动标题；最近游玩条目可直接切换聊天通道；没有舞台头像的角色可在单人卡或同名主说话人场景下回退到卡面。同时包含分组折叠、预设分流、本局设置、页签清空、统一设计 token/组件样式和系统外观中文文案补丁。功能说明、复现命令和验证记录见仓库根目录的[技术改动与复现手册](../技术改动与复现手册.md)。
 
 > 本项目与 DSH、DSH-Tavern 官方团队无隶属关系。DSH/Tavern 升级后，这些覆盖文件可能被更新覆盖，需要按新版本重新适配。
 
@@ -23,15 +23,17 @@
 └─ tools/
 ```
 
-本次共发布 51 个文件，包含：
+本次共发布 72 个覆盖文件，包含：
 
-- `apps/dsh-tavern/tavern-plugin/src/client/**`：修改后的客户端源码；
+- `apps/dsh-tavern/tavern-plugin/src/client/**`：工作台与左侧游玩栏客户端源码；
+- `apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/**`：舞台气泡、卡面头像兜底和舞台皮肤相关客户端源码；
 - `apps/dsh-tavern/tavern-plugin/lib/client.js`：已构建客户端产物；
 - `apps/dsh-tavern/tavern-plugin/lib/client-assets/tavern.css`：已合并样式产物；
 - `apps/dsh-tavern/bin/profile-installation.mjs`：安装时应用系统外观文案补丁的接入代码；
 - `apps/dsh-tavern/bin/system-appearance-title-patch.mjs`：宿主中文文案安全补丁；
 - `apps/dsh-tavern/tavern-plugin/package.json`：版本号 `3.7.17`；
-- `custom-ui/**`：样式母本；
+- `custom-ui/tavern-overrides.css`：工作台覆盖样式母本；
+- `custom-ui/design-system/**`：统一设计 token、组件样式与设计说明；
 - `tools/repair-tavern-ui.cjs`：CSS 合并与客户端重建脚本。
 
 不包含 `node_modules/`、运行时、`profiles/`、`profile-data/`、日志、凭据、API Key、人物卡、会话数据、历史快照或本机绝对路径。
@@ -75,7 +77,7 @@ Copy-Item -Path .\overlay\* -Destination $Root -Recurse -Force
 
 ## 从源码重建
 
-如果你继续修改 `src/client/**` 或 `custom-ui/**`，在安装根目录执行：
+如果你继续修改 `tavern-plugin/src/client/**`、`tavern-plugin/packages/dsh-tavern-stage/src/client/**` 或 `custom-ui/**`，在安装根目录执行：
 
 ```powershell
 # 只改客户端 JS 时

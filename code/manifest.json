@@ -1,6 +1,6 @@
 {
   "name": "dsh-tavern-ux-improve-minimal-overlay",
-  "generatedAt": "2026-12-19T19:59:06.340Z",
+  "generatedAt": "2026-12-20T08:20:08.079Z",
   "upstream": {
     "repository": "https://github.com/flizzywine/dsh-tavern",
     "baselineCommit": "047bbf0e406ac7cefe083aee7157bccdad4c1257",
@@ -9,7 +9,7 @@
   "installRootMapping": "overlay/ 内路径相对于 DSH_TAVERN_HOME（即包含 apps/、custom-ui/ 和 tools/ 的安装根目录）。",
   "hashAlgorithm": "sha256",
   "textEncoding": "UTF-8 without BOM; text files normalized to LF before hashing and packaging",
-  "fileCount": 67,
+  "fileCount": 72,
   "files": [
     {
       "status": "M",
@@ -40,6 +40,36 @@
       "path": "apps/dsh-tavern/tavern-plugin/package.json",
       "size": 2253,
       "sha256": "4f964b550b9d4c223991113556db22bfb2c9a8f909ef3378c6626d6470119db5"
+    },
+    {
+      "status": "M",
+      "path": "apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/asset-pack-card-ui.js",
+      "size": 264350,
+      "sha256": "bb0274efbfe8915a88b2999a16405cbf6fcdab92183fca1b829caabd2801e1e6"
+    },
+    {
+      "status": "M",
+      "path": "apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/bubbles.js",
+      "size": 60446,
+      "sha256": "bd2f1e3c022f5cc538ee0abb20416aea17d9ae706084260d3da6bf6fdae2f989"
+    },
+    {
+      "status": "M",
+      "path": "apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/skin-adapter.cjs",
+      "size": 145479,
+      "sha256": "8f3c6b755a6c6140e37295e9055f3a993faab016013c42b03307605596611f86"
+    },
+    {
+      "status": "M",
+      "path": "apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/skin-buttons.cjs",
+      "size": 12551,
+      "sha256": "85dd9d358280c3b4b5beeec9d1c7052dd28dcda07481b1e9e9bdf61eb938ad98"
+    },
+    {
+      "status": "M",
+      "path": "apps/dsh-tavern/tavern-plugin/packages/dsh-tavern-stage/src/client/themes.css",
+      "size": 1136459,
+      "sha256": "17acf27649bda29781365376e9ccd0fd17c1f2962b904509e740b8d4f7b347f6"
     },
     {
       "status": "M",
